@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chart First-Read Predictor</title>
+<script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-lite@5"></script>
+<script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+<style>
+:root{--ink:#1c2430;--mute:#5d6b7c;--line:#d9dee6;--bg:#f6f7f9;--card:#fff;--acc:#c2410c;--acc2:#1d4ed8;--soft:#fff4ec}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:var(--ink);background:var(--bg)}
+header{padding:18px 24px 10px;border-bottom:1px solid var(--line);background:var(--card)}
+h1{font-size:20px;margin:0 0 4px}
+header p{margin:0;color:var(--mute);max-width:980px}
+nav{display:flex;gap:4px;padding:0 24px;background:var(--card);border-bottom:1px solid var(--line)}
+nav button{border:0;background:none;padding:10px 14px;font:inherit;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--acc);font-weight:600}
+main{padding:16px 24px 48px;max-width:1380px}
+.grid{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 8px}
+.card h3{font-size:13.5px;margin:14px 0 6px}
+textarea{width:100%;height:330px;font:12px/1.45 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:6px;padding:8px;resize:vertical}
+select,input[type=number]{font:inherit;padding:5px 6px;border:1px solid var(--line);border-radius:6px;background:#fff}
+label{display:block;font-size:12.5px;color:var(--mute);margin:8px 0 3px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+button.go{background:var(--acc);color:#fff;border:0;border-radius:6px;padding:8px 16px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:#fff;border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;cursor:pointer}
+#err{color:#b91c1c;font-size:12.5px;white-space:pre-wrap;margin-top:8px}
+#chartWrap{position:relative;display:inline-block;max-width:100%;overflow:auto;padding:28px}
+#overlay,#heat{position:absolute;left:0;top:0;pointer-events:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 8px}
+.seg button{border:0;background:#fff;padding:5px 12px;font:inherit;font-size:12.5px;cursor:pointer;color:var(--mute)}
+.seg button.on{background:var(--ink);color:#fff}
+.ramp{display:inline-block;width:120px;height:10px;border-radius:5px;vertical-align:-1px;margin:0 6px;background:linear-gradient(90deg,rgba(56,189,248,.25),rgba(139,92,246,.7),rgba(225,29,72,.95))}
+td.n{text-align:right;white-space:nowrap}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--mute);margin-left:6px;vertical-align:1px}
+.tag{font-size:10.5px;padding:0 5px;border-radius:3px;margin-left:4px;white-space:nowrap}
+.t-num{background:#e7f0ff;color:#1e40af}.t-qual{background:#eaf7ee;color:#166534}.t-asm{background:#f3f4f6;color:#4b5563}.t-out{background:#fef3c7;color:#92400e}
+ol.steps{list-style:none;margin:0;padding:0}
+ol.steps li{display:grid;grid-template-columns:30px 1fr;gap:8px;padding:8px 0;border-top:1px solid #eef0f3}
+ol.steps li:first-child{border-top:0}
+.num{width:24px;height:24px;border-radius:50%;background:var(--acc);color:#fff;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.what{font-weight:600}.how{color:#334155}.why{color:var(--mute);font-size:12px}
+.bar{display:grid;grid-template-columns:150px 1fr 44px;gap:8px;align-items:center;font-size:12.5px;margin:3px 0}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--acc2);opacity:.75}
+.msg{padding:8px 10px;border-left:3px solid var(--acc2);background:#f5f8ff;margin:6px 0;border-radius:0 6px 6px 0}
+.msg b{display:inline-block;min-width:38px;margin-right:4px}
+.warn{border-left-color:#b45309;background:#fffaf0}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+th,td{border:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+th{background:#f1f3f6;font-weight:600}
+.note{font-size:12.5px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:1100px){.two{grid-template-columns:1fr}}
+.tab{display:none}.tab.on{display:block}
+.prose{max-width:900px}.prose p{margin:8px 0}.prose li{margin:4px 0}
+code{font:12px ui-monospace,Menlo,Consolas,monospace;background:#f1f3f6;padding:0 4px;border-radius:3px}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Chart First-Read Predictor <span class="badge">Vega-Lite input</span><span class="badge">rule-based probabilistic model</span></h1>
+  <p>Predicts <b>where a general reader looks first and in what order</b> when meeting a chart for the first time, <b>what they perceive</b> at each point, and <b>which message they take away</b>, using a probabilistic model grounded in prior research. This is a <b>prediction</b> transferred from tendencies reported in the literature, not a measurement of anyone's gaze.</p>
+</header>
+<nav>
+  <button data-tab="t-run" class="on">Predict</button>
+  <button data-tab="t-how">How it works</button>
+  <button data-tab="t-ref">Evidence and implementation</button>
+  <button data-tab="t-lim">Limitations</button>
+</nav>
+<main>
+<section id="t-run" class="tab on">
+ <div class="grid">
+  <div>
+   <div class="card">
+    <h2>1. Vega-Lite specification</h2>
+    <label>Example charts (10 types)</label>
+    <select id="ex"></select>
+    <label>Specification (JSON) — you can paste your own</label>
+    <textarea id="spec" spellcheck="false"></textarea>
+    <div class="row" style="margin-top:12px"><button class="go" id="run">Run prediction</button></div>
+    <div id="err"></div>
+    <p class="note">There is nothing to configure. No random numbers are used: the probabilities of the state diagram are computed exactly, so the same specification always gives the same result.</p>
+   </div>
+  </div>
+  <div>
+   <div class="card">
+    <h2>2. Reading order and heatmap <span id="typeBadge" class="badge"></span></h2>
+    <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div><br>
+    <div id="chartWrap"><div id="vis"></div><canvas id="heat"></canvas><svg id="overlay"></svg></div>
+    <p class="note">The heatmap is a prediction that spreads each element's share of attention over that element's area <span class="ramp"></span> left = looked at less, right = looked at more. It is not a pixel-level saliency model.</p>
+    <p class="note">Numbers and arrows show the representative path: at each step, the most probable next element. Dashed boxes mark the area of the element viewed at that step.</p>
+   </div>
+   <div class="two">
+    <div class="card"><h2>3. Order and what is perceived</h2><ol class="steps" id="steps"></ol></div>
+    <div>
+     <div class="card"><h2>4. Messages taken away</h2><div id="msgs"></div></div>
+     <div class="card"><h2>How much each element is looked at</h2><div id="attn"></div></div>
+     <div class="card"><h2>Starting-point probability</h2><div id="start"></div></div>
+    </div>
+   </div>
+   <div class="card"><h2>5. State diagram for this chart</h2>
+     <svg id="diagram" width="100%" viewBox="0 0 760 330"></svg>
+     <p class="note">Circles are states (graphical cues); lines are transitions. Line width is transition probability; orange is the representative path. Transitions below 0.15 are not drawn.</p>
+     <details><summary>Show transition table and most probable paths</summary><div id="trans"></div><div id="paths"></div></details>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="t-how" class="tab"><div class="card prose" id="how"></div></section>
+<section id="t-ref" class="tab"><div class="card" id="refs"></div></section>
+<section id="t-lim" class="tab"><div class="card prose" id="lim"></div></section>
+</main>
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const fmt=v=>{if(v==null||isNaN(v))return String(v);const a=Math.abs(v);return a>=1000?Math.round(v).toLocaleString('en-US'):a>=10?(+v.toFixed(1)).toString():(+v.toFixed(2)).toString()};
+const pct=p=>Math.round(p*100)+'%';
+const Qj=s=>'\u201C'+s+'\u201D';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+
+const REFS={
+B16:{c:'Borkin et al., "Beyond Memorability: Visualization Recognition and Recall"',v:'IEEE TVCG 22(1), 2016 (InfoVis 2015)',d:'10.1109/TVCG.2015.2467732',inV:1,
+ f:'Eye tracking of 33 people on 393 visualizations, 10 s viewing. When a title is present, 59% fixate it (76% for top titles, 63% for bottom titles). Text elements receive the longest dwell, and legends and titles are refixated most. Titles are mentioned in 46% of recall descriptions.',
+ i:'The title gets the largest starting-point weight. A bottom title is multiplied by 63/76. The revisit penalty for an already-seen legend is weaker (0.6) than for other elements (0.25). In the heatmap and the share of attention, title, legend and annotation get a dwell weight of 1.3.'},
+SS26:{c:'Sultanum & Setlur, "Not Always Top-Left: Untangling the Signals that Guide Dashboard Reading Order"',v:'IEEE VIS 2026 / TVCG (arXiv:2608.06845)',d:'',inV:1,
+ f:'Of 64 self-reported dashboard reading flows, 65.6% start at the title. Even when the title is outside the top-left, 5 of 8 flows start there. Highly salient charts are the exception. Layout does not determine order, and no two flows were identical.',
+ i:'The title is weighted by its role, not its position. A highlighted mark raises the data share of the starting point. The output is a probability distribution plus a representative path, not a single path.'},
+DV25:{c:'Yang et al., "Dashboard Vision: Using Eye-Tracking to Understand and Predict Dashboard Viewing Behaviors"',v:'IEEE TVCG 31(10), 2025',d:'10.1109/TVCG.2025.3532497',inV:1,
+ f:'Eye tracking of 60 people on 1,216 dashboards, 45 s free viewing. Titles attract early attention and legends are revisited periodically. The axis label matching a highlighted bar or line attracts more attention than the highlighted mark itself. Dashboards show an upper-left bias.',
+ i:'The transition "most salient mark → its axis label" has the largest base value (0.34) and is multiplied by 1.4 when a highlight exists. The upper-left bias is a dashboard result and is not applied in the model.'},
+Q24:{c:'Quadri et al., "Do You See What I See? A Qualitative Study Eliciting High-Level Visualization Comprehension"',v:'ACM CHI 2024',d:'10.1145/3613904.3642813',inV:1,
+ f:'Think-aloud with 24 people. Viewers first work out labels, legends and encodings, then look at data patterns (two steps). Trends dominate for line charts; bar charts elicit value lookup (about 60 mentions), extrema (67) and trends (25); scatterplots are read point by point (correlation goes unmentioned in about 65% of responses). With no salient pattern, viewers skim and move on.',
+ i:'The backbone of the state diagram (decoding states → pattern states). Message-candidate weights: bar extremum 0.44, value comparison 0.39, trend 0.16; line trend 0.6; scatterplot individual points 0.45, correlation 0.35, clusters 0.16. A weak pattern adds 0.15 to the stopping probability.'},
+BF24:{c:'Bearfield et al., "What Does the Chart Say? Grouping Cues Guide Viewer Comparisons and Conclusions in Bar Charts"',v:'IEEE TVCG 30(8), 2024',d:'10.1109/TVCG.2023.3289292',inV:1,
+ f:'Viewers of 2×2 grouped bar charts wrote conclusions in the order they came to mind. First conclusions are group comparisons (46.1% / 53.6%) more often than pair comparisons (27.5% / 20.5%). Pair comparisons are 2.35 times more likely as the second conclusion. Superlatives are rare. Spatial proximity beats colour as a grouping cue (58–63%).',
+ i:'For grouped bars the transition "overall shape → comparison target (another group)" is multiplied by 4, and message weights are group comparison 0.50, pair comparison 0.24, superlative 0.08. The comparison target is chosen at the level of a cluster of adjacent bars.'},
+X22:{c:'Xiong et al., "Visual Arrangements of Bar Charts Influence Comparisons in Viewer Takeaways"',v:'IEEE TVCG 2022 (VIS 2021, arXiv:2108.06370)',d:'',inV:1,
+ f:'The arrangement of bars (side by side, overlaid, stacked) changes which comparisons viewers make. One-to-one comparisons of the same element across groups (27.8%) and whole-group comparisons (13.4%) are common in every arrangement.',
+ i:'The reason bar charts are split into three state diagrams (simple, grouped, stacked). Stacked bars produce a "total" message first; grouped bars produce a "between groups" message first.'},
+F24:{c:'Fygenson, Franconeri & Bertini, "The Arrangement of Marks Impacts Afforded Messages"',v:'IEEE VIS 2023 / TVCG (arXiv:2308.13321)',d:'',inV:1,
+ f:'591 participants. Descending order was chosen as best for a "largest value" message, stacking for whole comparisons, and side-by-side placement for part comparisons.',
+ i:'If bars are sorted by value, the extremum message weight is multiplied by 1.25. The first message for stacked bars is "the category with the largest total".'},
+K21:{c:'Kim, Setlur & Agrawala, "Towards Understanding How Readers Integrate Charts and Captions: A Case Study with Line Charts"',v:'ACM CHI 2021 (arXiv:2101.08235)',d:'',inV:1,
+ f:'In line charts, readers take the most prominent feature (peak, trough, sharp change) as the message. Even when the caption describes a less prominent feature, the chart\'s most prominent feature wins.',
+ i:'For line and area charts the "most salient mark" is the point farthest from the mean (peak or trough), and it becomes the second message candidate (0.3).'},
+KO19:{c:'Kong, Liu & Karahalios, "Trust and Recall of Information across Varying Degrees of Title-Visualization Misalignment"',v:'ACM CHI 2019',d:'10.1145/3290605.3300576',inV:1,
+ f:'200 participants. The recalled main message matched the title in 32–34% of cases and the chart in 14–21%.',
+ i:'If a title exists, "the title wording itself" enters the message candidates with weight 0.33. The data-derived candidates share the remaining 0.67.'},
+ST23:{c:'Stokes et al., "Striking a Balance: Reader Takeaways and Preferences when Integrating Text and Charts"',v:'IEEE TVCG 29(1), 2023 (VIS 2022)',d:'10.1109/TVCG.2022.3209383',inV:1,
+ f:'302 participants. The content of text on a chart (statistical or relational vs. elemental or encoding) changes the kind of takeaway readers form.',
+ i:'Annotation text inside the chart (text marks) is a separate state, with an annotation → most salient mark transition (0.5).'},
+L16:{c:'Lee et al., "How do People Make Sense of Unfamiliar Visualizations?: A Grounded Model of Novice\'s Information Visualization Sensemaking"',v:'IEEE TVCG 22(1), 2016 (InfoVis 2015)',d:'10.1109/TVCG.2015.2467195',inV:1,
+ f:'The NOVIS model of novice sensemaking: encountering → constructing a frame → exploring → questioning the frame → floundering. Novices rely on textual objects when constructing a frame.',
+ i:'The phase label attached to each step ("framing" = title, axes, legend; "exploring" = marks), and the reason paths may pass through title and label states before mark states.'},
+LS22:{c:'Lundgard & Satyanarayan, "Accessible Visualization via Natural Language Descriptions: A Four-Level Model of Semantic Content"',v:'IEEE TVCG 28(1), 2022 (VIS 2021)',d:'10.1109/TVCG.2021.3114770',inV:1,
+ f:'Chart descriptions carry four levels of content: L1 encoding and construction, L2 statistics and extrema, L3 trends and patterns, L4 context and interpretation.',
+ i:'Each message candidate is tagged with its level (L2/L3). The tool produces only L2 and L3, which can be computed from the data, and no L4 (interpretation needing background knowledge).'},
+Y23:{c:'Yang et al., "Explaining With Examples: Lessons Learned From Crowdsourced Introductory Description of Information Visualizations"',v:'IEEE TVCG 29(3), 2023',d:'10.1109/TVCG.2021.3128157',inV:1,
+ f:'In human-written introductions to charts, the order "explain the encoding → give concrete values" is about four times as common as the reverse.',
+ i:'Step descriptions are written in the order "work out what is shown → read values", and there is an axis title → axis ticks transition (0.5).'},
+VL17:{c:'Lee, Kim & Kwon, "VLAT: Development of a Visualization Literacy Assessment Test"',v:'IEEE TVCG 23(1), 2017',d:'',inV:1,
+ f:'A test of visualization literacy for the general public, with 12 chart types (line, bar, stacked bar, 100% stacked bar, pie, histogram, scatterplot, bubble, area, stacked area, choropleth, treemap) and 53 items.',
+ i:'The basis for the 10 supported chart types: the 12 VLAT types minus choropleth and treemap (hard to handle as a single Vega-Lite view), plus grouped bars, which are well studied, as a bar variant.'},
+HB10:{c:'Heer & Bostock, "Crowdsourcing Graphical Perception: Using Mechanical Turk to Assess Visualization Design"',v:'ACM CHI 2010',d:'10.1145/1753326.1753357',inV:1,
+ f:'Replicates the Cleveland & McGill ranking: proportion judgements are most accurate for position on a common scale, then non-aligned position, length, angle and area.',
+ i:'The accuracy wording in each step\'s "what is perceived" text (bars and lines = accurate; upper stacked segments = less accurate; pie and bubble = rough) and the way numbers are phrased in messages (exact values vs. "about").'},
+T14:{c:'Talbot, Setlur & Anand, "Four Experiments on the Perception of Bar Charts"',v:'IEEE TVCG 20(12), 2014',d:'10.1109/TVCG.2014.2346320',inV:1,
+ f:'Stacked bars are judged less accurately than aligned bars, and comparisons of adjacent bars are more accurate than comparisons of separated bars (confirming and explaining Cleveland & McGill).',
+ i:'Adjacent bars are preferred when choosing the comparison target. The perceptual text for stacked charts says the bottom layer shares a baseline and is easy to read while upper layers are harder.'},
+SK16:{c:'Skau & Kosara, "Arcs, Angles, or Areas: Individual Data Encodings in Pie and Donut Charts"',v:'Computer Graphics Forum 35(3), 2016 (EuroVis)',d:'10.1111/cgf.12888',inV:1,
+ f:'In pie and donut charts, angle is the least important cue, and donuts are as accurate as pies.',
+ i:'The perceptual text for pie charts says shares are estimated "from the slice\'s area and arc length", not angle. Donuts use the same state diagram as pies.'},
+X20:{c:'Xiong et al., "Illusion of Causality in Visualized Data"',v:'IEEE TVCG 26(1), 2020 (InfoVis 2019)',d:'',inV:1,
+ f:'The same data is read as causal to different degrees: most for text and bar charts, least for scatterplots. More aggregation leads to more causal readings.',
+ i:'For bar-type charts a caution message is added: "the difference between two categories is easily read as cause and effect".'},
+A22:{c:'Ajani et al., "Declutter and Focus: Empirically Evaluating Design Guidelines for Effective Data Communication"',v:'IEEE TVCG 28(10), 2022',d:'',inV:1,
+ f:'Designs that add focus (highlight colour and a headline) strongly influence which data pattern viewers remember.',
+ i:'If the specification has a highlight (conditional colour, or a minority of marks in a different colour), that mark becomes the "most salient mark", receives 70% of the data share of the starting point, and its message is placed at the top.'},
+C20:{c:'Correll, Bertini & Franconeri, "Truncating the Y-Axis: Threat or Menace?"',v:'ACM CHI 2020',d:'',inV:1,
+ f:'When the y-axis does not start at zero, effect sizes are subjectively exaggerated regardless of chart type.',
+ i:'If the value axis does not start at zero (scale.zero=false or a domain minimum above 0), a caution message "differences feel larger than they are" is shown.'},
+H14:{c:'Harrison et al., "Ranking Visualizations of Correlation Using Weber\'s Law"; Kay & Heer, "Beyond Weber\'s Law"',v:'IEEE TVCG 20(12), 2014; IEEE TVCG 2016 (InfoVis 2015)',d:'10.1109/TVCG.2014.2346979',inV:1,
+ f:'Perception of correlation in scatterplots can be modelled with Weber\'s law: stronger correlations are discriminated better. Scatterplots are precise for both positive and negative correlations.',
+ i:'The correlation message for scatterplots is produced only when |r| ≥ 0.3, with a weight that grows with |r| (0.35 × (0.5 + |r|)).'},
+J20:{c:'Jardine et al., "The Perceptual Proxies of Visual Comparison"',v:'IEEE TVCG 26(1), 2020 (InfoVis 2019)',d:'10.1109/TVCG.2019.2934786',inV:1,
+ f:'When comparing sets of bars, people appear to use simple visual features (mean length, range, neighbour differences) as proxies for the real statistics (the authors call this a first estimate).',
+ i:'The perceptual text for the "overall shape" state (average height and raggedness at a glance), and the rule that picks the comparison target as "the neighbour that differs most from the most salient bar".'},
+M18:{c:'Matzen et al., "Data Visualization Saliency Model: A Tool for Evaluating Abstract Data Visualizations"',v:'IEEE TVCG 24(1), 2018 (InfoVis 2017)',d:'10.1109/TVCG.2017.2743939',inV:1,
+ f:'Saliency models built for natural scenes perform poorly on abstract data visualizations; a model tailored to visualizations is needed.',
+ i:'The reason centre bias and pixel saliency from natural-image research are not in the model. The starting point is computed from the role of each element (title, mark, label).'},
+BY17:{c:'Bylinskii et al., "Learning Visual Importance for Graphic Designs and Data Visualizations"',v:'ACM UIST 2017',d:'10.1145/3126594.3126653',inV:1,
+ f:'A model that predicts the importance of each element of a visualization. Its output is an importance map, not an order.',
+ i:'The reason this tool separates "where people look" (importance) from "in what order", and models order with state transitions.'},
+SH25:{c:'Shi et al., "Chartist: Task-driven Eye Movement Control for Chart Reading"',v:'ACM CHI 2025',d:'10.1145/3706598.3713128',inV:1,
+ f:'Models task-driven reading as repetitions of "find label → find mark → read value". Fading memory produces revisits.',
+ i:'The chain "mark → category-axis label → value-axis ticks" and the structure that allows revisits (an already-seen state can be visited again with low probability).'},
+UE23:{c:'Jiang et al., "UEyes: Understanding Visual Saliency across User Interface Types"',v:'ACM CHI 2023',d:'10.1145/3544548.3581096',inV:1,
+ f:'On user interfaces and posters, fixations concentrate toward the upper left, not the centre.',
+ i:'Listed only as evidence collected on position bias. It is a result about user interfaces and is not applied in the model.'},
+M17:{c:'Matzen et al., "Patterns of Attention: How Data Visualizations Are Read"',v:'HCI International 2017 (outside the target venues)',d:'',inV:0,
+ f:'In 5 s free viewing, share of trials in which a region was among the first three visited: data 80.5%, title 67.5%, data labels 50.8%, legend 40.5%, y-axis 40.3%, x-axis 18.7%. Title fixations peak at 0.75–1 s and data overtakes at about 1.5 s. Axes with words 56.4%, numeric-only axes 22.0%.',
+ i:'The relative size of the starting-point weights (title and data ≫ legend and axes), and the reason a category axis with words (0.08) is weighted above a numeric axis (0.02). Used only as supporting evidence because it is outside the target venues.'},
+MF17:{c:'Michal & Franconeri, "Visual routines are associated with specific graph interpretations"',v:'Cognitive Research: Principles and Implications 2017 (outside the target venues)',d:'10.1186/s41235-017-0059-2',inV:0,
+ f:'In a bar-size comparison task, 16 of the 21 participants with a clear bias made their first saccade to the larger bar.',
+ i:'The reason the "most salient mark" of a bar chart without a highlight is the largest bar (supporting evidence only, since the result comes from a task condition).'}
+};
+
+
+const ST={T:'Title',CL:'Category/time-axis labels',CT:'Category-axis title',VL:'Value-axis ticks',VT:'Value-axis title',LG:'Legend',AN:'Annotation text',G:'Overall shape',S:'Most salient mark',C:'Comparison target'};
+function SL(s,info){const xy=info&&['scatter','bubble'].includes(info.type);
+  if(s==='CL')return xy?'x-axis ticks':info&&info.type==='hist'?'Bin-axis ticks':info&&info.temporal?'Time-axis labels':'Category-axis labels';
+  if(s==='CT')return xy?'x-axis title':'Category/time-axis title';if(s==='VL')return xy?'y-axis ticks':'Value-axis ticks';if(s==='VT')return xy?'y-axis title':'Value-axis title';return ST[s]}
+let INFO=null;
+const TYPES={bar:'bar',grouped:'grouped bar',stacked:'stacked bar',hist:'histogram',line:'line',area:'area',sarea:'stacked area',scatter:'scatterplot',bubble:'bubble',pie:'pie / donut',other:'other (general model)'};
+
+const BASE={
+ T:{G:[.45,'q','M17 Q24'],S:[.25,'q','SS26 A22'],LG:[.10,'a',''],CL:[.08,'a','M17'],VL:[.07,'a','M17'],AN:[.05,'a','']},
+ G:{S:[.40,'q','K21 Q24'],LG:[.18,'q','Q24 B16'],CL:[.14,'q','Q24'],VL:[.10,'a',''],T:[.10,'q','L16'],AN:[.05,'a',''],C:[.06,'a','']},
+ S:{CL:[.34,'q','DV25 SH25'],VL:[.22,'q','SH25'],C:[.22,'q','T14 BF24'],LG:[.12,'a',''],T:[.05,'a',''],AN:[.05,'a','']},
+ CL:{S:[.30,'q','SH25'],VL:[.20,'q','SH25'],C:[.20,'a',''],G:[.10,'a',''],CT:[.10,'a','Y23'],LG:[.10,'a','']},
+ VL:{S:[.25,'q','SH25'],C:[.25,'a',''],VT:[.15,'a','Y23'],CL:[.15,'a',''],G:[.10,'a',''],LG:[.10,'a','']},
+ CT:{CL:[.50,'q','Y23'],G:[.20,'a',''],S:[.20,'a',''],VT:[.10,'a','']},
+ VT:{VL:[.50,'q','Y23'],G:[.20,'a',''],S:[.20,'a',''],CT:[.10,'a','']},
+ LG:{G:[.35,'q','Q24'],S:[.35,'a',''],C:[.20,'a',''],T:[.10,'a','']},
+ AN:{S:[.50,'q','ST23'],G:[.30,'a',''],C:[.20,'a','']},
+ C:{CL:[.25,'a',''],VL:[.25,'a',''],S:[.20,'a',''],G:[.20,'a',''],LG:[.10,'a','']}
+};
+
+const MULT={
+ bar:{'S>CL':[1.3,'DV25'],'S>VL':[1.2,'SH25'],'G>S':[1.2,'MF17 Q24']},
+ grouped:{'G>LG':[2.6,'Q24'],'G>C':[4,'BF24'],'S>C':[2,'BF24 X22'],'LG>C':[1.5,'BF24']},
+ stacked:{'G>LG':[2.6,'Q24'],'S>LG':[1.6,'Q24'],'S>VL':[1.2,'T14']},
+ hist:{'G>S':[1.3,'Q24'],'S>CL':[1.4,'SH25']},
+ line:{'T>G':[1.4,'Q24'],'S>CL':[1.3,'K21'],'G>S':[1.1,'K21']},
+ area:{'T>G':[1.4,'Q24'],'S>CL':[1.3,'K21'],'G>S':[1.1,'K21']},
+ sarea:{'T>G':[1.3,'Q24'],'G>LG':[2.6,'Q24'],'S>LG':[1.5,'Q24']},
+ scatter:{'G>CT':[6,'Q24 Y23'],'G>VT':[5,'Q24 Y23'],'T>CT':[2,'Q24'],'CT>VT':[6,'Y23'],'VT>CT':[6,'Y23'],'VT>S':[2.5,'Q24'],'CT>S':[2.5,'Q24'],'VT>VL':[.4,''],'CT>CL':[.4,''],'G>CL':[.6,''],'G>VL':[.6,'']},
+ bubble:{'G>CT':[6,'Q24 Y23'],'G>VT':[5,'Q24 Y23'],'CT>VT':[6,'Y23'],'VT>CT':[6,'Y23'],'VT>S':[2.5,'Q24'],'CT>S':[2.5,'Q24'],'VT>VL':[.4,''],'CT>CL':[.4,''],'G>LG':[2,'Q24'],'S>LG':[1.5,'HB10']},
+ pie:{'G>S':[1.3,'SK16'],'S>LG':[2,'Q24'],'LG>S':[1.3,''],'S>C':[1.3,'']},
+ other:{}
+};
+const MULTI_LINE={'G>LG':[2.6,'Q24'],'S>LG':[1.4,'Q24']};
+const START={T:.50,DATA:.32,CLw:.08,CLn:.02,VL:.02,LG:.05,AN:.05};
+const DWELL={T:1.3,LG:1.3,AN:1.3};
+
+
+function mtype(m){return typeof m==='string'?m:(m&&m.type)}
+function analyzeSpec(spec){
+  let layers=spec.layer?spec.layer.map(l=>({...l,encoding:{...(spec.encoding||{}),...(l.encoding||{})}})):[spec];
+  const PRIM=['bar','line','area','point','circle','square','arc','rect','tick'];
+  const prim=layers.find(l=>PRIM.includes(mtype(l.mark)))||layers[0];
+  const m=mtype(prim.mark), e=prim.encoding||{}, mo=typeof prim.mark==='object'?prim.mark:{};
+  const F=ch=>e[ch]&&e[ch].field, Ty=ch=>e[ch]&&e[ch].type, Q=ch=>e[ch]&&(Ty(ch)==='quantitative'||e[ch].aggregate||e[ch].bin);
+  const colorF=F('color')||F('fill')||F('stroke');
+  let type='other';
+  if(m==='arc')type=(e.radius&&(e.radius.field||e.radius.aggregate))?'other':'pie'; // radial (rose) charts are not pies
+  else if(m==='bar'){
+    const bin=(e.x&&e.x.bin)||(e.y&&e.y.bin);
+    const off=e.xOffset||e.yOffset||e.column||e.row||e.facet;
+    const stackOff=(e.x&&(e.x.stack===null||e.x.stack===false))||(e.y&&(e.y.stack===null||e.y.stack===false));
+    const catF=(Q('y')&&!Q('x'))?F('x'):F('y');
+    if(bin)type='hist'; else if(off&&colorF)type='grouped'; else if(colorF&&colorF!==catF&&!stackOff&&!(e.color&&e.color.condition))type='stacked'; else type='bar';
+  } else if(m==='line'){type='line'}
+  else if(m==='area'){type=colorF?'sarea':'area'}
+  else if(['point','circle','square'].includes(m)){type=F('size')?'bubble':'scatter'}
+  const horiz=m==='bar'&&Q('x')&&!(e.x&&e.x.bin)&&!Q('y');
+  const valCh=horiz?'x':'y', catCh=horiz?'y':'x';
+  const sc=(e[valCh]&&e[valCh].scale)||{};
+  const trunc=['bar','grouped','stacked','hist','area','sarea','line'].includes(type)&&(sc.zero===false||(Array.isArray(sc.domain)&&sc.domain[0]>0));
+  const t=spec.title, title=typeof t==='string'?t:(t&&(Array.isArray(t.text)?t.text.join(' '):t.text))||'';
+  const titleBottom=!!(t&&typeof t==='object'&&t.orient==='bottom');
+  const multi=type==='line'&&!!(colorF||F('detail')||F('strokeDash'));
+  const norm=(e.x&&e.x.stack==='normalize')||(e.y&&e.y.stack==='normalize');
+  const cond=!!(e.color&&e.color.condition);
+  return {type,mark:m,horiz,valCh,catCh,trunc,title,titleBottom,multi,norm,cond,donut:!!mo.innerRadius,
+    catType:Ty(catCh),temporal:Ty(catCh)==='temporal',hasText:layers.some(l=>mtype(l.mark)==='text'),e};
+}
+
+
+function fld(x){if(!x)return null;if(Array.isArray(x)){const o=x.slice().reverse().find(o=>o&&o.field);return o?o.field:null}return typeof x.field==='string'?x.field:null}
+function findMark(vg,kinds){let out=null;(function walk(ms){for(const k of ms||[]){if(out)return;if(k.type==='group')walk(k.marks);else if(kinds.includes(k.type))out=k}})(vg.marks);return out}
+function extract(svg,wrap,info,vg){
+  const base=wrap.getBoundingClientRect();
+  const R=el=>{const r=el.getBoundingClientRect();return {x:r.left-base.left+wrap.scrollLeft,y:r.top-base.top+wrap.scrollTop,w:r.width,h:r.height}};
+  const C=b=>({x:b.x+b.w/2,y:b.y+b.h/2});
+  const scr=(el,x,y)=>{const p=new DOMPoint(x,y).matrixTransform(el.getScreenCTM());return {x:p.x-base.left+wrap.scrollLeft,y:p.y-base.top+wrap.scrollTop}};
+  const A={};
+  const t=svg.querySelector('g.role-title'); if(t&&t.getBoundingClientRect().width>0)A.T={box:R(t)};
+  const axes={x:null,y:null};
+  svg.querySelectorAll('g.role-axis').forEach(ax=>{
+    const lab=ax.querySelector('.role-axis-label'); if(!lab)return;
+    const al=ax.getAttribute('aria-label')||''; const b=R(lab);
+    const dim=/^X-axis/i.test(al)?'x':/^Y-axis/i.test(al)?'y':(b.w>=b.h?'x':'y');
+    if(axes[dim])return;
+    const tt=ax.querySelector('.role-axis-title');
+    axes[dim]={lab:b,title:tt&&tt.getBoundingClientRect().width>0?R(tt):null,
+      texts:[...lab.querySelectorAll('text')].map(x=>({s:x.textContent,box:R(x)})),
+      words:[...lab.querySelectorAll('text')].some(x=>/[A-Za-zㄱ-힝]{2,}/.test(x.textContent))};
+  });
+  const cat=axes[info.catCh], val=axes[info.valCh];
+  if(cat){A.CL={box:cat.lab,texts:cat.texts,words:cat.words};if(cat.title)A.CT={box:cat.title}}
+  if(val){A.VL={box:val.lab,texts:val.texts};if(val.title)A.VT={box:val.title}}
+  const lg=svg.querySelector('g.role-legend'); if(lg&&lg.getBoundingClientRect().width>0)A.LG={box:R(lg)};
+  
+  const kindOf=g=>(g.getAttribute('class').match(/mark-(rect|line|area|symbol|arc|text|rule|trail)/)||[])[1];
+  const prim={bar:'rect',grouped:'rect',stacked:'rect',hist:'rect',line:'line',area:'area',sarea:'area',scatter:'symbol',bubble:'symbol',pie:'arc'}[info.type]||{rect:'rect',tick:'rect',bar:'rect',point:'symbol',circle:'symbol',square:'symbol',line:'line',area:'area',arc:'arc'}[info.mark];
+  const vm=findMark(vg,[prim||'rect','symbol','rect','line','area','arc']);
+  const eu=(vm&&vm.encode&&vm.encode.update)||{};
+  const xF=fld(eu.x)||fld(eu.xc),yF=fld(eu.y)||fld(eu.yc),x2F=fld(eu.x2),y2F=fld(eu.y2);
+  const cF=fld(eu.fill)||fld(eu.stroke), sF=fld(eu.size), a1=fld(eu.startAngle), a2=fld(eu.endAngle);
+  const offF=eu.x&&eu.x.offset&&fld(eu.x.offset)||eu.y&&eu.y.offset&&fld(eu.y.offset);
+  const marks=[], series=[]; let ann=null;
+  svg.querySelectorAll('g.role-mark').forEach(g=>{
+    const k=kindOf(g);
+    if(k==='text'){const b=R(g);if(b.w>0)ann=ann?{x:Math.min(ann.x,b.x),y:Math.min(ann.y,b.y),w:Math.max(ann.x+ann.w,b.x+b.w)-Math.min(ann.x,b.x),h:Math.max(ann.y+ann.h,b.y+b.h)-Math.min(ann.y,b.y)}:b;return}
+    if(k!==prim)return;
+    [...g.children].forEach(el=>{
+      const it=el.__data__; if(!it)return;
+      if(k==='line'||k==='area'){
+        const items=(it.mark&&it.mark.items)||[it]; const d0=items[0]&&items[0].datum||{};
+        const pts=items.map(q=>{const d=q.datum||{};const p=scr(el,q.x,q.y);
+          const v=info.horiz?(x2F?d[xF]-d[x2F]:d[xF]):(y2F?d[yF]-d[y2F]:d[yF]);
+          return {x:p.x,y:p.y,xv:d[info.horiz?yF:xF],v:+v}}).filter(p=>isFinite(p.v));
+        series.push({name:cF?d0[cF]:null,color:items[0].stroke||items[0].fill||el.getAttribute('stroke'),pts});
+      } else {
+        const d=it.datum||{}; const b=R(el); if(b.w<=0&&b.h<=0)return; let c=C(b), v, label, ser=null, sv=null, xv=null, lo=null, hi=null, top=null;
+        if(k==='arc'){const mid=(it.startAngle+it.endAngle)/2, r=((it.outerRadius||0)+(it.innerRadius||0))/2||it.outerRadius*.6;
+          c=scr(el,Math.sin(mid)*((it.innerRadius||0)>0?r:it.outerRadius*.62),-Math.cos(mid)*((it.innerRadius||0)>0?r:it.outerRadius*.62));
+          v=Math.abs(it.endAngle-it.startAngle)/(2*Math.PI); label=cF?d[cF]:'';
+          if(info.type==='other'){v=v*((it.outerRadius||0)**2-(it.innerRadius||0)**2);const rc=((it.outerRadius||0)+(it.innerRadius||0))/2;c=scr(el,Math.sin(mid)*rc,-Math.cos(mid)*rc)}}
+        else if(k==='symbol'){xv=+d[xF];v=+d[yF];sv=sF?+d[sF]:null;ser=cF?d[cF]:null;label=''}
+        else{ // rect
+          const vf=info.horiz?[xF,x2F]:[yF,y2F], lf=(info.horiz?yF:xF)||(info.e[info.catCh]&&info.e[info.catCh].field), lf2=info.horiz?y2F:x2F;
+          v=vf[1]?(+d[vf[0]])-(+d[vf[1]]):+d[vf[0]]; v=Math.abs(v);
+          if(info.type==='hist'&&lf2){lo=Math.min(+d[lf],+d[lf2]);hi=Math.max(+d[lf],+d[lf2]);label=fmt(lo)+'–'+fmt(hi)}else label=d[lf]; xv=d[lf];
+          top=info.horiz?{x:b.x+b.w,y:b.y+b.h/2}:{x:b.x+b.w/2,y:b.y};
+          ser=offF?d[offF]:(cF&&cF!==lf?d[cF]:null);
+          if(info.type==='other'){if(cF&&isFinite(+d[cF]))v=+d[cF];label=[d[xF],d[yF]].filter(x=>x!=null&&typeof x!=='object').join(' / ')}}
+        marks.push({el,box:b,c,v,label,ser,sv,xv,lo,hi,top:top||c,fill:it.fill||it.stroke||el.getAttribute('fill')||''});
+      }
+    });
+  });
+  if(ann)A.AN={box:ann};
+  return {A,marks,series,base:{w:base.width,h:base.height}};
+}
+
+
+const mean=a=>a.reduce((s,v)=>s+v,0)/a.length, sd=a=>{const m=mean(a);return Math.sqrt(mean(a.map(v=>(v-m)**2)))};
+function bbox(pts){const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);const x=Math.min(...xs),y=Math.min(...ys);return {x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y}}
+function dstr(d){return (d.getUTCHours()===0&&d.getUTCMinutes()===0)?d.toISOString().slice(0,10):new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function xlabel(info,v){if(v==null)return '';if(info.temporal){const d=new Date(v);if(!isNaN(d)){const s=dstr(d);return info.dgran==='y'?s.slice(0,4):info.dgran==='m'?s.slice(0,7):s}}return typeof v==='number'?fmt(v):String(v)}
+function features(info,X){
+  const f={flat:false,highlight:null}, M=X.marks, Sx=X.series, ty=info.type;
+  const pad=(c,r=14)=>({x:c.x-r,y:c.y-r,w:2*r,h:2*r});
+  
+  if(M.length>2&&!['stacked','grouped','sarea'].includes(ty)){
+    const cnt={};M.forEach(m=>cnt[m.fill]=(cnt[m.fill]||0)+1);const ks=Object.keys(cnt);
+    if(ks.length===2){const minor=cnt[ks[0]]<cnt[ks[1]]?ks[0]:ks[1];if(cnt[minor]/M.length<=.25)f.highlight=M.filter(m=>m.fill===minor)}
+  }
+  if(['bar','hist'].includes(ty)&&M.length){
+    const vs=M.map(m=>m.v), mx=M[vs.indexOf(Math.max(...vs))], mn=M[vs.indexOf(Math.min(...vs))];
+    const S=f.highlight?f.highlight[0]:mx, i=M.indexOf(S);
+    const nb=[M[i-1],M[i+1]].filter(Boolean).sort((a,b)=>Math.abs(b.v-S.v)-Math.abs(a.v-S.v))[0];
+    const Cc=(S===mx?mn:mx); const cmp=(nb&&Math.abs(nb.v-S.v)>=.5*Math.abs(Cc.v-S.v))?nb:Cc;
+    const order=M.slice().sort((a,b)=>a.box.x-b.box.x||a.box.y-b.box.y).map(m=>m.v);
+    const sorted=order.every((v,k)=>k===0||v<=order[k-1])||order.every((v,k)=>k===0||v>=order[k-1]);
+    Object.assign(f,{mx,mn,S,Cmp:cmp,sorted,cv:sd(vs)/(mean(vs)||1),G:bbox(M.map(m=>m.c))});
+    f.flat=f.cv<.08;
+    if(ty==='hist'){const tot=vs.reduce((s,v)=>s+v,0);const wi=M.reduce((s,m,k)=>s+k*m.v,0)/tot;f.modeShare=mx.v/tot;f.skew=wi-M.indexOf(mx)}
+  }
+  if(ty==='grouped'||ty==='stacked'){
+    const cats=[...new Set(M.map(m=>String(m.label)))], sers=[...new Set(M.map(m=>String(m.ser)))];
+    const by=c=>M.filter(m=>String(m.label)===c), bs=s=>M.filter(m=>String(m.ser)===s);
+    const tot=cats.map(c=>({c,v:by(c).reduce((s,m)=>s+m.v,0),ms:by(c)})).sort((a,b)=>b.v-a.v);
+    const st=sers.map(s=>({s,v:bs(s).reduce((x,m)=>x+m.v,0),ms:bs(s)})).sort((a,b)=>b.v-a.v);
+    const big=M.slice().sort((a,b)=>b.v-a.v)[0];
+    const top=tot[0], low=tot[tot.length-1];
+    let gap=null;cats.forEach(c=>{const g=by(c).slice().sort((a,b)=>b.v-a.v);if(g.length>1){const d=g[0].v-g[g.length-1].v;if(!gap||d>gap.d)gap={d,c,hi:g[0],lo:g[g.length-1]}}});
+    Object.assign(f,{cats,sers,tot,st,big,top,low,gap,G:bbox(M.map(m=>m.c)),
+      S:ty==='stacked'?{box:union(top.ms.map(m=>m.box)),label:top.c,v:top.v}:{box:big.box,label:big.label,v:big.v,ser:big.ser,top:big.top},
+      Cmp:ty==='stacked'?{box:union(low.ms.map(m=>m.box)),label:low.c,v:low.v}:{box:union(by(String(big.label)===tot[0].c&&tot[1]?tot[tot.length-1].c:tot[0].c).map(m=>m.box)),label:String(big.label)===tot[0].c&&tot[1]?tot[tot.length-1].c:tot[0].c}});
+    f.flat=tot.length>1&&sd(tot.map(t=>t.v))/(mean(tot.map(t=>t.v))||1)<.08;
+    if(ty==='stacked'){const ub=f.S.box;f.S.top=info.horiz?{x:ub.x+ub.w,y:ub.y+ub.h/2}:{x:ub.x+ub.w/2,y:ub.y};
+      if(info.norm){const same=M.filter(m=>String(m.ser)===String(big.ser)).sort((a,b)=>a.v-b.v);
+        f.S={box:big.box,label:big.label,v:big.v,ser:big.ser,top:big.top};f.Cmp={box:same[0].box,label:same[0].label,v:same[0].v,ser:same[0].ser};f.flat=false;f.normTrend={ser:big.ser,lo:same[0],hi:big}}}
+  }
+  if(['line','area','sarea'].includes(ty)&&Sx.length){
+    Sx.forEach(s=>s.pts.sort((a,b)=>a.x-b.x));
+    if(info.temporal){const ds=Sx.flatMap(s=>s.pts.map(p=>new Date(p.xv))).filter(d=>!isNaN(d)).map(dstr);info.dgran=ds.every(t=>t.slice(5)==='01-01')?'y':ds.every(t=>t.slice(8)==='01')?'m':'d'}
+    let main=Sx[0];
+    if(ty==='sarea'){ 
+      const n=Math.min(...Sx.map(s=>s.pts.length));const pts=[];
+      for(let k=0;k<n;k++){const col=Sx.map(s=>s.pts[k]);pts.push({x:col[0].x,y:Math.min(...col.map(p=>p.y)),xv:col[0].xv,v:col.reduce((s,p)=>s+p.v,0)})}
+      main={name:'Total',pts}; f.share=Sx.map(s=>({name:s.name,v:s.pts.reduce((a,p)=>a+p.v,0),s})).sort((a,b)=>b.v-a.v);
+    } else if(Sx.length>1){main=Sx.slice().sort((a,b)=>Math.abs(b.pts[b.pts.length-1].v-b.pts[0].v)-Math.abs(a.pts[a.pts.length-1].v-a.pts[0].v))[0];
+      f.ends=Sx.map(s=>({name:s.name,first:s.pts[0].v,last:s.pts[s.pts.length-1].v,p:s.pts[s.pts.length-1]})).sort((a,b)=>b.last-a.last)}
+    const P=main.pts, vs=P.map(p=>p.v), m=mean(vs), s=sd(vs)||1;
+    const pk=P[vs.indexOf(Math.max(...vs))], tr=P[vs.indexOf(Math.min(...vs))];
+    const first=P[0], last=P[P.length-1];
+    const inner=P.slice(1,-1); let feat=(pk.v-m>=m-tr.v)?pk:tr, kind=feat===pk?'peak':'trough';
+    if((feat===first||feat===last)&&inner.length){ 
+      let bj=null;for(let k=1;k<P.length;k++){const d=Math.abs(P[k].v-P[k-1].v);if(!bj||d>bj.d)bj={d,p:P[k],up:P[k].v>P[k-1].v}}
+      if(bj&&bj.d>1.2*s){feat=bj.p;kind=bj.up?'jump':'drop'}else kind=feat===pk?'high point':'low point'}
+    if(ty==='line'&&Sx.length>1){let cr=null;for(let a=0;a<Sx.length;a++)for(let b=a+1;b<Sx.length;b++){const A=Sx[a].pts,B=Sx[b].pts,n=Math.min(A.length,B.length);if(n<2)continue;
+        const s0=Math.sign(A[0].v-B[0].v),s1=Math.sign(A[n-1].v-B[n-1].v);if(s0&&s1&&s0!==s1){let k=1;while(k<n-1&&Math.sign(A[k].v-B[k].v)===s0)k++;
+          const gap=Math.abs(A[n-1].v-B[n-1].v);if(!cr||gap>cr.gap)cr={gap,up:s1>0?Sx[a].name:Sx[b].name,dn:s1>0?Sx[b].name:Sx[a].name,p:{x:(A[k].x+A[k-1].x)/2,y:(A[k].y+B[k].y+A[k-1].y+B[k-1].y)/4,xv:A[k].xv,v:(A[k].v+B[k].v)/2}}}}
+      if(cr){f.cross=cr;feat=cr.p;kind='crossover'}}
+    const xs=P.map((_,k)=>k), mxk=mean(xs); const slope=xs.reduce((a,k)=>a+(k-mxk)*(vs[k]-m),0)/xs.reduce((a,k)=>a+(k-mxk)**2,0);
+    const r=slope*sd(xs)/s; const chg=first.v?((last.v-first.v)/Math.abs(first.v)):null;
+    Object.assign(f,{main,first,last,pk,tr,r,chg,S:{c:{x:feat.x,y:feat.y},box:pad(feat),label:xlabel(info,feat.xv),v:feat.v,kind},
+      Cmp:{c:{x:(feat===last?first:last).x,y:(feat===last?first:last).y},box:pad(feat===last?first:last),label:xlabel(info,(feat===last?first:last).xv),v:(feat===last?first:last).v},
+      G:bbox(Sx.flatMap(q=>q.pts))});
+    f.flat=s/(Math.abs(m)||1)<.05;
+  }
+  if(['scatter','bubble'].includes(ty)&&M.length>2){
+    const xs=M.map(m=>m.xv), ys=M.map(m=>m.v), mxv=mean(xs), myv=mean(ys), sx=sd(xs)||1, sy=sd(ys)||1;
+    const r=mean(M.map(m=>(m.xv-mxv)/sx*(m.v-myv)/sy));
+    const dist=M.map(m=>Math.hypot((m.xv-mxv)/sx,(m.v-myv)/sy)); const oi=dist.indexOf(Math.max(...dist));
+    
+    const res=M.map(m=>Math.abs((m.v-myv)/sy-r*(m.xv-mxv)/sx)); const ri=res.indexOf(Math.max(...res));
+    const out=res[ri]>2.2?M[ri]:(dist[oi]>2.6?M[oi]:null);
+    const bigB=ty==='bubble'?M.slice().sort((a,b)=>b.sv-a.sv)[0]:null;
+    const sers=[...new Set(M.map(m=>m.ser).filter(v=>v!=null))];
+    const S=f.highlight?f.highlight[0]:(bigB||out||M[oi]);
+    const far=M.slice().sort((a,b)=>Math.hypot(b.c.x-S.c.x,b.c.y-S.c.y)-Math.hypot(a.c.x-S.c.x,a.c.y-S.c.y))[0];
+    Object.assign(f,{r,out,bigB,sers,S,Cmp:far,G:bbox(M.map(m=>m.c))});
+    f.flat=Math.abs(r)<.15&&!out&&!bigB&&sers.length<2;
+  }
+  if(ty==='pie'&&M.length){
+    const o=M.slice().sort((a,b)=>b.v-a.v); const S=f.highlight?f.highlight[0]:o[0];
+    Object.assign(f,{o,S,Cmp:o[0]===S?o[1]:o[0],G:bbox(M.map(m=>m.c)),small:o.filter(m=>m.v<.08)});
+    f.flat=o.length>1&&(o[0].v-o[o.length-1].v)<.06;
+  }
+  if(ty==='other'&&M.length){f.G=bbox(M.map(m=>m.c));const o=M.slice().sort((a,b)=>b.v-a.v);f.S=f.highlight?f.highlight[0]:o[0];f.Cmp=o[o.length-1]}
+  return f;
+}
+function union(bs){const x=Math.min(...bs.map(b=>b.x)),y=Math.min(...bs.map(b=>b.y));return {x,y,w:Math.max(...bs.map(b=>b.x+b.w))-x,h:Math.max(...bs.map(b=>b.y+b.h))-y}}
+
+
+function buildModel(info,X,f){
+  const A=X.A, has={};
+  ['T','CL','CT','VL','VT','LG','AN'].forEach(k=>has[k]=!!A[k]);
+  has.G=!!f.G; has.S=!!f.S; has.C=!!f.Cmp&&f.Cmp!==f.S;
+  const pos={};
+  for(const k of ['T','CL','CT','VL','VT','LG','AN'])if(A[k])pos[k]={box:A[k].box,c:{x:A[k].box.x+A[k].box.w/2,y:A[k].box.y+A[k].box.h/2}};
+  if(has.G)pos.G={box:f.G,c:{x:f.G.x+f.G.w/2,y:f.G.y+f.G.h/2}};
+  const cb=o=>o.c||{x:o.box.x+o.box.w/2,y:o.box.y+o.box.h/2};
+  if(has.S)pos.S={box:f.S.box,c:cb(f.S)};
+  if(has.C)pos.C={box:f.Cmp.box,c:cb(f.Cmp)};
+  
+  if(has.S&&info.type!=='pie'){const sp=f.S.top||pos.S.c, sc=pos.S.c, cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+    if(pos.CL){const b=pos.CL.box;pos.CL.c=info.horiz?{x:b.x+b.w/2,y:cl(sc.y,b.y,b.y+b.h)}:{x:cl(sc.x,b.x,b.x+b.w),y:b.y+b.h/2}}
+    if(pos.VL){const b=pos.VL.box;pos.VL.c=info.horiz?{x:cl(sp.x,b.x,b.x+b.w),y:b.y+b.h/2}:{x:b.x+b.w/2,y:cl(sp.y,b.y,b.y+b.h)}}}
+  const states=Object.keys(ST).filter(k=>has[k]);
+  
+  const hl=!!f.highlight, shareS=has.S?(hl?.7:.45):0;
+  const sw={};
+  if(has.T)sw.T=START.T*(info.titleBottom?63/76:1);
+  if(has.G)sw.G=START.DATA*(1-shareS);
+  if(has.S)sw.S=START.DATA*shareS;
+  if(has.CL)sw.CL=A.CL.words?START.CLw:START.CLn;
+  if(has.VL)sw.VL=START.VL;
+  if(has.LG)sw.LG=START.LG;
+  if(has.AN)sw.AN=START.AN;
+  const tot=Object.values(sw).reduce((a,b)=>a+b,0); const start={};for(const k in sw)start[k]=sw[k]/tot;
+  
+  const mult={...MULT[info.type]||{}}; if(info.multi)Object.assign(mult,MULTI_LINE);
+  if(hl){for(const a of states)if(a!=='S')mult[a+'>S']=[(mult[a+'>S']||[1])[0]*1.5,'A22'];mult['S>CL']=[(mult['S>CL']||[1])[0]*1.4,'DV25']}
+  const W={};
+  for(const a of states){W[a]={};for(const b in BASE[a]||{}){if(!has[b])continue;const m=mult[a+'>'+b];W[a][b]=BASE[a][b][0]*(m?m[0]:1)}
+    
+    for(const k in mult){const [x,y]=k.split('>');if(x===a&&has[y]&&!(y in W[a]))W[a][y]=.08*mult[k][0]}}
+  return {states,start,W,pos,has,mult,hl};
+}
+function nextDist(model,cur,seen){const w={};let t=0;for(const b in model.W[cur]){let v=model.W[cur][b];if(seen[b])v*=(b==='LG'?.6:b==='T'?.15:.25);w[b]=v;t+=v}for(const b in w)w[b]/=t||1;return w}
+function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||seen.CT||seen.VT||seen.T;return Math.min(.9,.10*(k-2)+(seen.S&&dec?.22:0)+(flat?.15:0))}
+
+function solve(model,f){
+  const S=model.states, bit={};S.forEach((s,i)=>bit[s]=1<<i);
+  const seenOf=m=>{const o={};S.forEach(s=>{if(m&bit[s])o[s]=1});return o};
+  const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;
+  let layer=new Map();for(const s in model.start)layer.set(s+'|'+bit[s],model.start[s]);
+  for(let k=1;k<=10&&layer.size;k++){const next=new Map();
+    for(const [key,p] of layer){const [cur,ms]=key.split('|'),m=+ms,seen=seenOf(m);ev[cur]+=p;
+      const d=nextDist(model,cur,seen), stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
+      if(stop>0){meanLen+=k*p*stop;for(const s in seen)visit[s]+=p*stop}
+      if(stop<1)for(const b in d){const kk=b+'|'+(m|bit[b]);next.set(kk,(next.get(kk)||0)+p*(1-stop)*d[b])}}
+    layer=next}
+  
+  const L=Math.max(3,Math.round(meanLen)), amax=d=>Object.keys(d).sort((a,b)=>d[b]-d[a])[0];
+  const rep=[amax(model.start)], probs=[model.start[rep[0]]], share=[model.start[rep[0]]], seenR={[rep[0]]:1};
+  while(rep.length<L){const k=rep.length,d=nextDist(model,rep[k-1],seenR),nx=amax(d);if(!nx)break;
+    share.push(share[k-1]*(1-pEnd(k,seenR,f.flat))*d[nx]);rep.push(nx);probs.push(d[nx]);seenR[nx]=1}
+  
+  const paths=[];
+  for(const s in model.start)(function walk(path,seen,p){const k=path.length,cur=path[k-1],d=nextDist(model,cur,seen);
+    const stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
+    if(p*stop>=5e-5)paths.push([path.join(' → '),p*stop]);
+    if(stop<1)for(const b in d){const q=p*(1-stop)*d[b];if(q>=5e-5)walk(path.concat(b),{...seen,[b]:1},q)}
+  })([s],{[s]:1},model.start[s]);
+  paths.sort((a,b)=>b[1]-a[1]);
+  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
+  return {visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
+}
+
+
+const refTag=ids=>ids.split(' ').filter(Boolean).map(id=>`<span class="tag ${REFS[id]&&REFS[id].inV?'t-qual':'t-out'}" title="${esc(REFS[id]?REFS[id].c:id)}">${id}</span>`).join('');
+function percept(state,info,f,X){
+  const ty=info.type, q=Qj, S=f.S||{}, Cm=f.Cmp||{};
+  const acc={bar:'Bar ends are read as positions on a common scale, so comparisons are fairly accurate',grouped:'Bar ends are read as positions on a common scale, so comparisons are fairly accurate',hist:'Bar height is read as frequency',
+    stacked:'The bottom layer and the full height share a baseline and are easy to read; segments stacked above must be judged by length alone and are less accurate',line:'Point height and slope are read together',area:'The height and slope of the top edge and the size of the filled area are read together',
+    sarea:'The top edge (the total) and the bottom layer are easy to read; middle layers must be judged by thickness alone and are less accurate',scatter:'The point is read by its position on both axes',bubble:'Position is judged accurately, circle size (area) only roughly',pie:'Shares are estimated from each slice\'s area and arc length (angle is the least-used cue)',other:'The position and size of the marks are read'}[ty];
+  switch(state){
+   case 'T':return ['framing',`Reads the title ${q(info.title)} and decides what the chart is about. Later interpretation leans toward this wording.`,'B16 SS26 KO19'];
+   case 'G':{const g={bar:'Takes in the outline of bar heights at a glance (average height, how ragged it is).',grouped:'The clusters of bars appear as chunks. Bars that sit close together are perceived as one group.',stacked:info.norm?'All bars have the same length, so what shows first is how the colour-band boundaries shift from bar to bar.':'The outline of the full height of the stacked bars shows first.',hist:'The shape of the distribution (where it is high, which way the tail runs) shows first.',
+      line:info.multi?'The overall course of the lines and which is above which show first.':'The overall course of the line (rising or falling) shows first.',area:'The outline of the filled area and its overall course show first.',sarea:'The outline of the total, formed by the top edge, shows first.',
+      scatter:'The shape of the point cloud (its tilt, spread, and where points cluster) shows first.',bubble:'The shape of the point cloud and any unusually large circle show together.',pie:'How many slices the circle has, and how evenly it is divided, shows first.',other:'The overall arrangement of the marks shows first.'}[ty];
+      return ['exploring',g,ty==='grouped'?'BF24 J20':ty==='pie'?'SK16':['scatter','bubble'].includes(ty)?'H14 Q24':ty==='stacked'?'X22 T14':'Q24 J20'];}
+   case 'S':{let s;
+      if(f.highlight)s=`The colour-highlighted mark${S.label?' '+q(S.label):''} differs from its surroundings and stands out. ${acc}.`;
+      else if(ty==='bar')s=`The eye goes to the largest bar, ${q(S.label)}. ${acc}.`;
+      else if(ty==='hist')s=`The eye goes to the tallest bin, ${q(S.label)}. ${acc}.`;
+      else if(ty==='grouped')s=`The eye goes to the largest bar (${q(S.ser)} in ${q(S.label)}). ${acc}.`;
+      else if(ty==='stacked'&&info.norm)s=`The eye goes to the longest segment (${q(S.ser)} in ${q(S.label)}). Segments at either end of a bar share a baseline and are easy to read; middle segments must be judged by length alone and are less accurate.`;
+      else if(ty==='stacked')s=`The eye goes to the bar with the greatest total height, ${q(S.label)}. ${acc}.`;
+      else if(['line','area','sarea'].includes(ty))s=S.kind==='crossover'?`The eye goes to where two lines cross, around ${q(S.label)}. A change in rank is the most prominent feature of a line chart.`:`The eye goes to the most prominent feature, the ${S.kind} around ${q(S.label)}. ${acc}.`;
+      else if(ty==='bubble')s=`The eye goes to the largest circle. ${acc}.`;
+      else if(ty==='scatter')s=`The eye goes to ${f.out?'the point that sits apart from the cloud':'a point at the edge of the cloud'}. ${acc}.`;
+      else if(ty==='pie')s=`The eye goes to the largest slice, ${q(S.label)}. ${acc}.`;
+      else s='The eye goes to the largest mark.';
+      return ['exploring',s,f.highlight?'A22 SS26':ty==='bar'?'MF17 HB10 Q24':ty==='pie'?'SK16 HB10':['line','area','sarea'].includes(ty)?'K21 HB10':ty==='stacked'?'T14 HB10':'Q24 HB10'];}
+   case 'C':{let s;
+      if(ty==='grouped')s=`Compares with another cluster, ${q(Cm.label)}. Comparisons between clusters come before comparisons between individual bars.`;
+      else if(ty==='stacked'&&info.norm)s=`Compares with ${q(Cm.label)}, where the same-coloured segment is shortest, to gauge how much the share changes.`;
+      else if(ty==='stacked')s=`Compares with ${q(Cm.label)}, the bar with the smallest total height, to gauge the size of the difference.`;
+      else if(['line','area','sarea'].includes(ty))s=`Compares with the end point at ${q(Cm.label)} to gauge how much has changed.`;
+      else if(['scatter','bubble'].includes(ty))s='Compares with points on the opposite side to gauge the range of the spread.';
+      else if(ty==='pie')s=`Compares its size with the next slice, ${q(Cm.label)}. Slices of similar size are hard to tell apart.`;
+      else s=`Compares with ${q(Cm.label)} to gauge the size of the difference. The closer two bars are, the more accurate the comparison.`;
+      return ['exploring',s,ty==='grouped'?'BF24 X22':ty==='pie'?'SK16':'T14 J20'];}
+   case 'CL':{const xy=['scatter','bubble'].includes(ty);
+      return ['reading values',xy?'Checks on the ticks where the salient point lies along the horizontal axis.':ty==='hist'?`Checks on the axis ticks which bin the tallest bar covers (${S.label}).`:f.S&&f.S.label!=null&&f.S.label!==''?`Checks what the salient mark is from its axis label, ${q(f.S.label)}. One study reports that this label attracts more attention than the highlighted or large mark itself.`:'Checks on the axis ticks what the position of the mark means.','DV25 SH25'];}
+   case 'VL':return ['reading values',`Reads the magnitude from the ${SL('VL',info).replace(/^./,c=>c.toLowerCase())}${f.S&&isFinite(f.S.v)&&ty!=='pie'?' (the salient mark is about '+(info.norm?pct(f.S.v):fmt(f.S.v))+')':''}.`+(info.trunc?' The axis does not start at zero, so differences feel larger than they are.':''),info.trunc?'SH25 C20':'SH25 HB10'];
+   case 'CT':return ['framing','Checks from the axis title what the horizontal axis represents.','Y23 Q24'];
+   case 'VT':return ['framing','Checks from the axis title what the vertical (value) axis measures.','Y23 Q24'];
+   case 'LG':return ['framing',ty==='bubble'?'Checks in the legend what colour and circle size stand for.':'Checks in the legend what the colours stand for. The legend is an element readers return to several times.','Q24 B16 DV25'];
+   case 'AN':return ['framing','Reads the annotation text inside the chart. The eye then moves to the mark the text points to.','ST23'];
+  }
+}
+function messages(info,f,X){
+  const ty=info.type, q=Qj, out=[], warn=[];
+  const add=(w,lv,text,ref)=>out.push({w,lv,text,ref});
+  if(f.highlight&&f.S){const s=f.S;add(.5,'L2',`The point of this chart is the highlighted ${s.label?q(s.label):'mark'}${isFinite(s.v)&&ty!=='pie'?' (value '+fmt(s.v)+')':ty==='pie'?' (about '+pct(s.v)+')':''}.`,'A22')}
+  if(ty==='bar'){const k=f.mn.v>0?f.mx.v/f.mn.v:null, b=f.sorted?1.25:1;
+    add(.44*b,'L2',`${q(f.mx.label)} is the largest (${fmt(f.mx.v)}). The smallest is ${q(f.mn.label)} (${fmt(f.mn.v)}).`,f.sorted?'Q24 F24':'Q24');
+    add(.39,'L2',k?`${q(f.mx.label)} is about ${fmt(k)} times ${q(f.mn.label)}.`:`${q(f.mx.label)} is far larger than ${q(f.mn.label)}.`,'Q24 T14');
+    if(f.sorted)add(.16,'L3','The bars are in order of size, so the ranking can be read directly.','Q24 F24');
+    else if(info.catType==='ordinal'||info.temporal)add(.16,'L3','Read in order, the values show a changing course.','Q24');
+    else add(.16,'L3',f.cv<.15?'The categories do not differ much.':'The values differ a lot between categories.','Q24');
+    warn.push(['The difference between two categories is easily read as cause and effect. Bar charts are read as causal more than scatterplots.','X20'])}
+  if(ty==='hist'){const dir=f.skew>.6?'has a longer tail to the right (toward large values)':f.skew<-.6?'has a longer tail to the left (toward small values)':'is roughly symmetric';
+    add(.5,'L2',`Values are most concentrated in the ${q(f.mx.label)} bin (about ${pct(f.modeShare)} of the total).`,'Q24');add(.3,'L3',`The distribution ${dir}.`,'Q24 LS22');
+    add(.2,'L2',`The values range from ${fmt(Math.min(...X.marks.map(m=>m.lo)))} to ${fmt(Math.max(...X.marks.map(m=>m.hi)))}.`,'Q24')}
+  if(ty==='grouped'){const a=f.st[0], b=f.st[f.st.length-1];
+    add(.50,'L3',`${q(a.s)} is larger than ${q(b.s)} overall (totals ${fmt(a.v)} vs ${fmt(b.v)}).`,'BF24 X22');
+    if(f.gap)add(.24,'L2',`The gap is largest in ${q(f.gap.c)}: ${q(f.gap.hi.ser)} ${fmt(f.gap.hi.v)} vs ${q(f.gap.lo.ser)} ${fmt(f.gap.lo.v)}.`,'BF24');
+    add(.18,'L3',`Among the clusters, ${q(f.top.c)} is the largest overall.`,'BF24');
+    add(.08,'L2',`The largest bar is ${q(f.big.ser)} in ${q(f.big.label)} (${fmt(f.big.v)}).`,'BF24')}
+  if(ty==='stacked'){const un=info.norm, tot=f.st.reduce((s,x)=>s+x.v,0);
+    if(un){const t=f.normTrend;
+      add(.5,'L2',`In ${q(t.hi.label)}, ${q(t.ser)} takes the largest share, about ${pct(t.hi.v)}.`,'F24 T14');
+      add(.35,'L3',`The share of ${q(t.ser)} differs widely: about ${pct(t.lo.v)} in ${q(t.lo.label)} and about ${pct(t.hi.v)} in ${q(t.hi.label)}.`,'X22');
+      add(.15,'L3',`Overall, ${q(f.st[0].s)} has the largest share (about ${pct(f.st[0].v/tot)} on average).`,'F24')}
+    else{add(.5,'L2',`The total is largest for ${q(f.top.c)} (${fmt(f.top.v)}) and smallest for ${q(f.low.c)} (${fmt(f.low.v)}).`,'F24 X22');
+      add(.3,'L3',`Among the components, ${q(f.st[0].s)} has the largest share (about ${pct(f.st[0].v/tot)} of the total).`,'F24');
+      add(.2,'L2',`Within ${q(f.top.c)}, ${q(f.top.ms.slice().sort((a,b)=>b.v-a.v)[0].ser)} is the largest part.`,'T14')}}
+  if(['line','area','sarea'].includes(ty)){const up=f.r>.3, dn=f.r<-.3, nm=ty==='sarea'?'The total ':(info.multi?q(f.main.name)+' ':'The series ');
+    const chg=f.chg!=null&&isFinite(f.chg)?` (${xlabel(info,f.first.xv)}: ${fmt(f.first.v)} → ${xlabel(info,f.last.xv)}: ${fmt(f.last.v)}, ${f.chg>=0?'+':''}${pct(f.chg)})`:'';
+    add(.6,'L3',`${nm}${up?'rises overall':dn?'falls overall':'goes up and down with no clear direction'}${chg}.`,'Q24');
+    if(f.cross)add(.3,'L3',`Around ${q(xlabel(info,f.cross.p.xv))}, ${q(f.cross.up)} overtook ${q(f.cross.dn)}.`,'K21');
+    else add(.3,'L2',`A ${f.S.kind} stands out at ${q(f.S.label)} (${fmt(f.S.v)}).`,'K21');
+    if(ty==='sarea'&&f.share)add(.2,'L3',`Among the components, ${q(f.share[0].name)} has the largest share (about ${pct(f.share[0].v/f.share.reduce((s,x)=>s+x.v,0))} of the total).`,'T14 HB10');
+    else if(info.multi&&f.ends)add(.1,'L3',`At the last time point, ${q(f.ends[0].name)} is highest and ${q(f.ends[f.ends.length-1].name)} is lowest.`,'Q24');
+    else add(.1,'L2',`The maximum is at ${q(xlabel(info,f.pk.xv))} (${fmt(f.pk.v)}) and the minimum at ${q(xlabel(info,f.tr.xv))} (${fmt(f.tr.v)}).`,'Q24')}
+  if(['scatter','bubble'].includes(ty)){const ar=Math.abs(f.r), xn=info.e.x&&(info.e.x.title||info.e.x.field)||'x', yn=info.e.y&&(info.e.y.title||info.e.y.field)||'y';
+    if(ty==='bubble'&&f.bigB)add(.4,'L2',`The largest circle stands out (${q(xn)} ${fmt(f.bigB.xv)}, ${q(yn)} ${fmt(f.bigB.v)}). Differences in circle size are judged only roughly.`,'HB10');
+    add(.45,'L2',f.out?`One point sits apart from the others (${q(xn)} ${fmt(f.out.xv)}, ${q(yn)} ${fmt(f.out.v)}).`:'The positions of a few individual points are read. No point lies far from the cloud.','Q24');
+    if(ar>=.3)add(.35*(.5+ar),'L3',`There is a ${ar>.7?'clear ':''}tendency for ${q(yn)} to ${f.r>0?'increase':'decrease'} as ${q(xn)} increases.`,'H14 Q24');
+    else add(.12,'L3',`No clear relationship is visible between ${q(xn)} and ${q(yn)}.`,'H14');
+    if(f.sers.length>1)add(.16,'L3',`Checks whether the ${f.sers.length} colour-coded groups occupy different regions.`,'Q24')}
+  if(ty==='pie'){const o=f.o;
+    add(.55,'L2',`${q(o[0].label)} takes the largest share (about ${pct(o[0].v)}${o[0].v>.5?', more than half':''}).`,'SK16 HB10');
+    if(o[1])add(.25,'L2',`${q(o[0].label)} and ${q(o[1].label)} together make up about ${pct(o[0].v+o[1].v)}.`,'SK16');
+    if(f.small.length>1)add(.2,'L3',`The ${f.small.length} small slices are hard to tell apart by size.`,'HB10 SK16')}
+  if(ty==='other'&&f.S)add(.5,'L2','This chart type is handled by the general model only. The prediction goes no further than "the largest mark is noticed first".','Q24');
+  if(info.trunc)warn.push(['The value axis does not start at zero. Differences feel larger than they are.','C20']);
+  const tot=out.reduce((s,m)=>s+m.w,0)||1; out.forEach(m=>m.p=m.w/tot*(info.title?.67:1));
+  if(info.title)out.push({p:.33,lv:'title',text:`Remembers the title wording itself, ${q(info.title)}, as the main message.`,ref:'KO19 B16'});
+  out.sort((a,b)=>b.p-a.p);
+  return {out,warn};
+}
+
+
+const NS='http://www.w3.org/2000/svg';
+function sv(tag,attrs,parent,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e}
+function drawOverlay(model,sim,X){
+  const o=$('#overlay');o.innerHTML='';const wrap=$('#chartWrap');const W=wrap.scrollWidth,H=wrap.scrollHeight;
+  o.setAttribute('width',W);o.setAttribute('height',H);
+  const defs=sv('defs',{},o);const mk=sv('marker',{id:'ah',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);sv('path',{d:'M0,0L10,5L0,10z',fill:'#c2410c'},mk);
+  const pts=sim.rep.map(s=>model.pos[s]);
+  
+  const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const P=pts.map((p,i)=>{const st=sim.rep[i],b=p.box;let x=p.c.x,y=p.c.y;
+    if(['T','CT','VT','LG','AN'].includes(st)){ 
+      if(b.w>=b.h){x=b.x-15;if(x<13)x=b.x+b.w+15}else{y=b.y-15;if(y<13)y=b.y+b.h+15}}
+    else if(st==='CL'||st==='VL'){const horizAxis=b.w>=b.h;if(horizAxis)y=b.y+b.h+12;else x=b.x-12}
+    else if((st==='S'||st==='C')&&Math.max(b.w,b.h)<34){x+=14;y-=14} 
+    return {x:cl(x,13,W-13),y:cl(y,13,H-13)}});
+  for(let i=0;i<P.length;i++)for(let j=0;j<i;j++)if(Math.hypot(P[i].x-P[j].x,P[i].y-P[j].y)<24){P[i].x+=20;P[i].y+=14}
+  pts.forEach(p=>{const b=p.box;sv('rect',{x:b.x-3,y:b.y-3,width:b.w+6,height:b.h+6,fill:'none',stroke:'#c2410c','stroke-dasharray':'4 3','stroke-width':1,opacity:.55,rx:3},o)});
+  for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];const dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L;
+    const x1=a.x+ux*13,y1=a.y+uy*13,x2=b.x-ux*15,y2=b.y-uy*15;const mx=(x1+x2)/2-uy*Math.min(26,L*.16),my=(y1+y2)/2+ux*Math.min(26,L*.16);
+    sv('path',{d:`M${x1},${y1}Q${mx},${my} ${x2},${y2}`,fill:'none',stroke:'#c2410c','stroke-width':2,opacity:.85,'marker-end':'url(#ah)'},o)}
+  P.forEach((p,i)=>{sv('circle',{cx:p.x,cy:p.y,r:11.5,fill:'#c2410c',stroke:'#fff','stroke-width':2},o);
+    sv('text',{x:p.x,y:p.y+4.2,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:'#fff','font-family':'sans-serif'},o,i+1)});
+}
+function heatPoints(model,X,f,sim,info){
+  const P=[], add=(x,y,w,sg)=>{if(isFinite(x)&&isFinite(y)&&w>0)P.push({x,y,w,sg})};
+  const boxPts=(b,step)=>{const nx=Math.max(1,Math.round(b.w/step)),ny=Math.max(1,Math.round(b.h/step)),o=[];
+    for(let i=0;i<nx;i++)for(let j=0;j<ny;j++)o.push({x:b.x+(i+.5)*b.w/nx,y:b.y+(j+.5)*b.h/ny});return o};
+  const spread=(pts,w,sg)=>pts.forEach(p=>add(p.x,p.y,w/pts.length,sg));
+  for(const s of model.states){const w=sim.attn[s]||0, pos=model.pos[s]; if(!pos||!w)continue;
+    if(['T','CT','VT','LG','AN'].includes(s))spread(boxPts(pos.box,12),w,11);
+    else if(s==='CL'||s==='VL'){const proj=model.has.S&&info.type!=='pie';
+      spread(boxPts(pos.box,12),proj?w*.5:w,11);if(proj)add(pos.c.x,pos.c.y,w*.5,12)}
+    else if(s==='G'){const pts=X.marks.length?X.marks.flatMap(m=>[m.c,m.top||m.c]):X.series.flatMap(q=>q.pts.map(p=>({x:p.x,y:p.y})));spread(pts.length?pts:[pos.c],w,24)}
+    else{const b=pos.box,o=s==='S'?f.S:f.Cmp,big=Math.max(b.w,b.h)>60&&info.type!=='pie'&&!['line','area','sarea'].includes(info.type);
+      if(big&&o&&o.top){add(o.top.x,o.top.y+(info.horiz?0:9),w*.6,16);spread(boxPts(b,14),w*.4,13)}
+      else if(big)spread(boxPts(b,14),w,13);else add(pos.c.x,pos.c.y,w,17)}
+  }
+  return P;
+}
+function drawHeat(model,sim,X,f,info){
+  const cv=$('#heat'),wrap=$('#chartWrap'),W=wrap.scrollWidth,H=wrap.scrollHeight,sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc);
+  cv.width=w;cv.height=h;cv.style.width=W+'px';cv.style.height=H+'px';
+  const g=new Float32Array(w*h);
+  for(const p of heatPoints(model,X,f,sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
+    for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(h-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(w-1,Math.ceil(cx+r));x++){
+      const d=((x-cx)**2+(y-cy)**2)/(2*sg*sg);if(d<4.5)g[y*w+x]+=k*Math.exp(-d)}}
+  let mx=0;for(let i=0;i<g.length;i++)if(g[i]>mx)mx=g[i];
+  const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h),st=[[56,189,248],[139,92,246],[225,29,72]];
+  for(let i=0;i<g.length;i++){const t0=Math.pow(g[i]/(mx||1),.45);if(t0<.2)continue;const t=(t0-.2)/.8,u=Math.min(1,t)*2,a=u<1?0:1,b=u<1?u:u-1,c0=st[a],c1=st[a+1]||st[2];
+    im.data[i*4]=c0[0]+(c1[0]-c0[0])*b;im.data[i*4+1]=c0[1]+(c1[1]-c0[1])*b;im.data[i*4+2]=c0[2]+(c1[2]-c0[2])*b;im.data[i*4+3]=255*Math.min(.8,.16+.66*t)}
+  ctx.putImageData(im,0,0);
+}
+let VIEW='both';
+function applyView(){$('#heat').style.display=VIEW==='path'?'none':'';$('#overlay').style.display=VIEW==='heat'?'none':'';document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===VIEW))}
+function drawDiagram(model,sim){
+  const g=$('#diagram');g.innerHTML='';const defs=sv('defs',{},g);
+  [['a1','#94a3b8'],['a2','#c2410c']].forEach(([id,c])=>{const m=sv('marker',{id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:6,markerHeight:6,orient:'auto'},defs);sv('path',{d:'M0,0L10,5L0,10z',fill:c},m)});
+  const order=['T','CT','CL','LG','G','S','C','VL','VT','AN'].filter(s=>model.has[s]);
+  const cx=380,cy=165,rx=290,ry=118,P={};
+  order.forEach((s,i)=>{const a=-Math.PI/2+2*Math.PI*i/order.length;P[s]={x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)}});
+  const repE=new Set(sim.rep.slice(1).map((s,i)=>sim.rep[i]+'>'+s));
+  for(const a of order){const d=nextDist(model,a,{});for(const b in d){const p=d[b];const on=repE.has(a+'>'+b);if(p<.15&&!on)continue;
+    const A=P[a],B=P[b],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,ox=-uy*7,oy=ux*7;
+    const x1=A.x+ux*24+ox,y1=A.y+uy*24+oy,x2=B.x-ux*27+ox,y2=B.y-uy*27+oy;
+    sv('line',{x1,y1,x2,y2,stroke:on?'#c2410c':'#94a3b8','stroke-width':1+p*6,opacity:on?.95:.5,'marker-end':`url(#${on?'a2':'a1'})`},g);
+    if(p>=.28||on)sv('text',{x:x1+(x2-x1)*.62+ox*.9,y:y1+(y2-y1)*.62+oy*.9+3,'font-size':10,fill:on?'#9a3412':'#64748b','text-anchor':'middle'},g,p.toFixed(2))}}
+  order.forEach(s=>{const p=P[s],st=model.start[s]||0;sv('circle',{cx:p.x,cy:p.y,r:22,fill:sim.rep.includes(s)?'#fff4ec':'#fff',stroke:sim.rep.includes(s)?'#c2410c':'#64748b','stroke-width':sim.rep[0]===s?3:1.5},g);
+    sv('text',{x:p.x,y:p.y+4,'text-anchor':'middle','font-size':11.5,'font-weight':700,fill:'#1c2430'},g,s);
+    const below=p.y>cy;sv('text',{x:p.x,y:p.y+(below?37:-28),'text-anchor':'middle','font-size':11,fill:'#334155'},g,SL(s,INFO)+(st>=.005?' · start '+pct(st):''))});
+}
+function barRow(label,p){return `<div class="bar"><span>${label}</span><span><i style="width:${Math.max(1,p*100)}%"></i></span><span>${pct(p)}</span></div>`}
+function render(info,X,f,model,sim){
+  $('#typeBadge').textContent='chart type: '+TYPES[info.type]+(info.horiz?' (horizontal)':'')+(info.multi?' (multiple series)':'')+(model.hl?' · highlight present':'');
+  drawOverlay(model,sim,X);drawDiagram(model,sim);
+  
+  $('#steps').innerHTML=sim.rep.map((s,i)=>{const [phase,how,refs]=percept(s,info,f,X);
+    const pr=(i===0?`probability of starting here ${pct(model.start[s]||0)}`:`probability of coming here from the previous step ${pct(sim.probs[i])}`)+(i>0?` · ${(sim.share[i]*100).toFixed(sim.share[i]<.1?1:0)}% of readers follow the same path this far`:'');
+    return `<li><div class="num">${i+1}</div><div><div class="what">${SL(s,info)} <span class="badge">${phase}</span></div><div class="how">${how}</div><div class="why">${pr} · evidence ${refTag(refs)}</div></div></li>`}).join('')
+    +`<li><div class="num" style="background:#64748b">■</div><div><div class="what">End</div><div class="how">Reading ends after ${sim.meanLen.toFixed(1)} steps on average${f.flat?' (adjusted to end sooner because the pattern is weak)':''}.</div><div class="why">The stopping rule is a model assumption <span class="tag t-asm">assumed</span>${f.flat?refTag('Q24'):''}</div></div></li>`;
+  
+  const M=messages(info,f,X);
+  $('#msgs').innerHTML=M.out.map(m=>`<div class="msg"><b>${pct(m.p)}</b> ${esc(m.text)} <span class="badge">${m.lv}</span> ${refTag(m.ref)}</div>`).join('')
+    +M.warn.map(w=>`<div class="msg warn"><b>Caution</b> ${esc(w[0])} ${refTag(w[1])}</div>`).join('')
+    +'<p class="note">Percentages are relative weights among candidates for "the first message taken away". They are transferred from proportions in the literature or assumed; they are not measured on this chart.</p>';
+  
+  $('#start').innerHTML=Object.entries(model.start).sort((a,b)=>b[1]-a[1]).map(([s,p])=>barRow(SL(s,info),p)).join('');
+  $('#attn').innerHTML='<table><tr><th>Element</th><th>Share of attention</th><th>Expected visits</th><th>Viewed at least once</th></tr>'+model.states.slice().sort((a,b)=>sim.attn[b]-sim.attn[a]).map(s=>`<tr><td>${SL(s,info)}</td><td style="width:42%"><div style="display:grid;grid-template-columns:1fr 38px;gap:6px;align-items:center"><span><i style="display:block;height:10px;border-radius:5px;background:#7c3aed;opacity:.8;width:${Math.max(1,sim.attn[s]/Math.max(...Object.values(sim.attn))*100)}%"></i></span><span class="n">${pct(sim.attn[s])}</span></div></td><td class="n">${sim.ev[s].toFixed(2)}</td><td class="n">${pct(sim.visit[s]||0)}</td></tr>`).join('')+'</table><p class="note">Share of attention = expected visits × dwell weight (1.3 for title, legend and annotation; 1.0 otherwise), normalised to 100%. It is not a prediction of dwell time in seconds.</p>';
+  drawHeat(model,sim,X,f,info);applyView();
+  
+  let h='<h3>Transition probabilities (before anything has been seen)</h3><table><tr><th>Current state</th><th>Next state and probability</th></tr>';
+  for(const a of model.states){const d=nextDist(model,a,{});h+=`<tr><td>${a} ${SL(a,info)}</td><td>${Object.entries(d).sort((x,y)=>y[1]-x[1]).map(([b,p])=>{const m=model.mult[a+'>'+b];const base=(BASE[a]||{})[b];
+      const tg=m&&m[1]?refTag(m[1]):base&&base[2]?refTag(base[2]):'<span class="tag t-asm">assumed</span>';return `${b} ${p.toFixed(2)}${tg}`}).join(' · ')}</td></tr>`}
+  h+='</table>';$('#trans').innerHTML=h;
+  $('#paths').innerHTML='<h3>The five most probable complete paths</h3><table><tr><th>Path</th><th>Probability</th></tr>'+sim.top.map(([p,c])=>`<tr><td>${p}</td><td>${(c*100).toFixed(1)}%</td></tr>`).join('')+'</table><p class="note">It is normal for any single path to have a low probability. In prior research, too, reading order differed from reader to reader.</p>';
+}
+
+
+let last=null;
+async function run(){
+  $('#err').textContent='';
+  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');cv.width=cv.width;last=null};
+  let spec;try{spec=JSON.parse($('#spec').value)}catch(e){clear();$('#err').textContent='Could not parse the JSON: '+e.message;return}
+  try{
+    if(spec.vconcat||spec.hconcat||spec.concat||spec.repeat||spec.facet)throw new Error('Multi-view specifications (concat, repeat, facet) are not supported. Please enter the specification of a single chart.');
+    const info=analyzeSpec(spec); INFO=info;
+    const vg=vegaLite.compile(spec).spec;
+    const res=await vegaEmbed('#vis',spec,{renderer:'svg',actions:false});
+    await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    const svg=$('#vis svg'); const X=extract(svg,$('#chartWrap'),info,vg);
+    if(!X.marks.length&&!X.series.length)throw new Error('No marks were found. Supported marks: bar, line, area, point/circle/square, arc.');
+    const f=features(info,X);
+    const model=buildModel(info,X,f);
+    const sim=solve(model,f);
+    render(info,X,f,model,sim); last={info,X,f,model,sim};
+  }catch(e){clear();$('#err').textContent='Error: '+e.message;console.warn(e)}
+}
+
+
+const yrs=[2016,2017,2018,2019,2020,2021,2022,2023,2024,2025];
+const EX=[
+['1. Bar (with highlight)',{title:'Sales by region, 2025 — Busan takes first place for the first time',width:380,height:240,data:{values:[{region:'Seoul',sales:82},{region:'Busan',sales:96},{region:'Daegu',sales:54},{region:'Incheon',sales:61},{region:'Gwangju',sales:38},{region:'Daejeon',sales:47}]},mark:'bar',
+  encoding:{x:{field:'region',type:'nominal',title:'Region',sort:null,axis:{labelAngle:0}},y:{field:'sales',type:'quantitative',title:'Sales (KRW 100M)'},color:{condition:{test:"datum.region === 'Busan'",value:'#d9480f'},value:'#9aa5b1'}}}],
+['2. Grouped bar',{title:'Quarterly sales by region',width:380,height:240,data:{values:['Q1','Q2','Q3','Q4'].flatMap((q,i)=>[['Seoul',[30,34,41,45]],['Busan',[22,27,25,36]],['Daegu',[14,13,18,17]]].map(([r,v])=>({q,r,v:v[i]})))},mark:'bar',
+  encoding:{x:{field:'q',type:'nominal',title:'Quarter',axis:{labelAngle:0}},xOffset:{field:'r'},y:{field:'v',type:'quantitative',title:'Sales (KRW 100M)'},color:{field:'r',type:'nominal',title:'Region'}}}],
+['3. Stacked bar',{title:'Electricity generation by source and year',width:380,height:240,data:{values:[2021,2022,2023,2024,2025].flatMap((y,i)=>[['Coal',[40,37,33,30,26]],['Gas',[28,29,30,31,30]],['Nuclear',[26,27,29,30,31]],['Renewables',[8,10,13,17,22]]].map(([s,v])=>({y:String(y),s,v:v[i]})))},mark:'bar',
+  encoding:{x:{field:'y',type:'ordinal',title:'Year',axis:{labelAngle:0}},y:{field:'v',type:'quantitative',title:'Generation (TWh)'},color:{field:'s',type:'nominal',title:'Source'}}}],
+['4. Histogram',{title:'Distribution of test scores',width:380,height:240,data:{values:[41,45,48,52,53,55,57,58,60,61,62,62,63,64,65,65,66,67,67,68,68,69,70,70,71,71,72,72,73,74,74,75,76,77,78,79,81,83,84,86,88,91,95].map(v=>({score:v}))},mark:'bar',
+  encoding:{x:{field:'score',bin:{maxbins:8},title:'Score'},y:{aggregate:'count',title:'Number of people'}}}],
+['5. Line (single series)',{title:'Monthly visitors',width:400,height:240,data:{values:[['2025-01',120],['2025-02',126],['2025-03',131],['2025-04',138],['2025-05',190],['2025-06',149],['2025-07',155],['2025-08',161],['2025-09',158],['2025-10',170],['2025-11',176],['2025-12',183]].map(([m,v])=>({m:m+'-01',v}))},mark:{type:'line',point:true},
+  encoding:{x:{field:'m',type:'temporal',title:'Month'},y:{field:'v',type:'quantitative',title:'Visitors (thousands)'}}}],
+['6. Line (multiple series)',{title:'Annual market share by product',width:400,height:240,data:{values:yrs.flatMap((y,i)=>[['A',[42,41,39,38,35,33,30,28,26,24]],['B',[20,22,25,27,30,33,36,39,41,44]],['C',[12,12,13,13,14,13,14,14,15,15]]].map(([p,v])=>({y:y+'-01-01',p,v:v[i]})))},mark:'line',
+  encoding:{x:{field:'y',type:'temporal',title:'Year'},y:{field:'v',type:'quantitative',title:'Share (%)'},color:{field:'p',type:'nominal',title:'Product'}}}],
+['7. Area',{title:'Cumulative subscribers',width:400,height:240,data:{values:yrs.map((y,i)=>({y:y+'-01-01',v:[5,9,14,22,35,51,64,73,79,83][i]}))},mark:'area',
+  encoding:{x:{field:'y',type:'temporal',title:'Year'},y:{field:'v',type:'quantitative',title:'Subscribers (10,000s)'}}}],
+['8. Stacked area',{title:'Sales by channel over time',width:400,height:240,data:{values:yrs.flatMap((y,i)=>[['Stores',[60,58,57,55,40,42,44,43,42,41]],['Online',[10,14,19,25,44,48,53,58,63,69]],['Wholesale',[20,20,19,19,17,17,16,16,15,15]]].map(([c,v])=>({y:y+'-01-01',c,v:v[i]})))},mark:'area',
+  encoding:{x:{field:'y',type:'temporal',title:'Year'},y:{field:'v',type:'quantitative',title:'Sales (KRW 100M)'},color:{field:'c',type:'nominal',title:'Channel'}}}],
+['9. Scatterplot',{title:'Study time and test score',width:380,height:260,data:{values:[[1,48],[1.5,52],[2,50],[2.5,58],[3,61],[3,55],[3.5,63],[4,66],[4.5,64],[5,71],[5,69],[5.5,74],[6,73],[6.5,79],[7,81],[7.5,80],[8,86],[8.5,88],[9,90],[7,45]].map(([h,s])=>({h,s}))},mark:'point',
+  encoding:{x:{field:'h',type:'quantitative',title:'Study hours per week'},y:{field:'s',type:'quantitative',title:'Test score',scale:{zero:false}}}}],
+['10. Bubble',{title:'Income, life expectancy and population by country',width:400,height:260,data:{values:[['A',8,62,40],['B',15,68,120],['C',22,71,60],['D',31,75,30],['E',38,77,900],['F',45,80,85],['G',52,81,25],['H',60,83,50]].map(([n,g,l,p])=>({n,g,l,p}))},mark:{type:'circle',opacity:.75},
+  encoding:{x:{field:'g',type:'quantitative',title:'Income per person (USD thousands)'},y:{field:'l',type:'quantitative',title:'Life expectancy (years)',scale:{zero:false}},size:{field:'p',type:'quantitative',title:'Population (millions)'}}}],
+['11. Pie',{title:'Operating system share',width:260,height:260,data:{values:[['Android',46],['iOS',27],['Windows',16],['macOS',6],['Linux',3],['Other',2]].map(([os,v])=>({os,v}))},mark:'arc',
+  encoding:{theta:{field:'v',type:'quantitative',stack:true},color:{field:'os',type:'nominal',title:'Operating system',sort:null},order:{field:'v',sort:'descending'}},view:{stroke:null}}],
+['12. 100% stacked bar (horizontal)',{title:'Preferred medium by age group',width:360,height:200,data:{values:[['20s',[12,58,30]],['30s',[20,52,28]],['40s',[38,40,22]],['50s',[55,28,17]],['60+',[71,16,13]]].flatMap(([a,v])=>['TV','Mobile','PC'].map((m,i)=>({a,m,v:v[i]})))},mark:'bar',
+  encoding:{y:{field:'a',type:'ordinal',title:'Age group',sort:null},x:{field:'v',type:'quantitative',stack:'normalize',title:'Share'},color:{field:'m',type:'nominal',title:'Medium'}}}]
+];
+EX.forEach(([n],i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('#ex').appendChild(o)});
+function loadEx(i){const s={$schema:'https://vega.github.io/schema/vega-lite/v5.json',...EX[i][1]};$('#spec').value=JSON.stringify(s,null,1)}
+$('#ex').onchange=e=>{loadEx(+e.target.value);run()};
+$('#run').onclick=run;
+document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{VIEW=b.dataset.view;applyView()});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id===b.dataset.tab));if(b.dataset.tab==='t-run'&&last)drawOverlay(last.model,last.sim,last.X)});
+
+
+$('#how').innerHTML=`
+<h2>How this tool works</h2>
+<p>The input is one Vega-Lite specification. The output is (1) a starting-point probability, (2) a representative reading path drawn with numbers and arrows, (3) what is perceived at each step, and (4) the messages taken away. It is not a trained neural network but an <b>explainable model</b> that turns findings from prior research into rules and probabilities. Every number is shown on screen with its evidence tag.</p>
+<h3>Step 1. Read the specification and decide the chart type</h3>
+<p>The <code>mark</code> and <code>encoding</code> classify the chart into one of 10 types. A bar mark is a histogram if it has a bin, a grouped bar if it has xOffset (or a facet channel) and colour, a stacked bar if the colour field differs from the category axis, and otherwise a simple bar. An area mark with a colour field is a stacked area; point/circle with a size field is a bubble chart; arc is a pie or donut. The 10 types come from the chart list of VLAT, a test for the general public <span class="tag t-qual">VL17</span>. Any other mark is treated as "other" and gets the general model only.</p>
+<h3>Step 2. Render the chart and extract the areas of the graphical cues</h3>
+<p>The specification is rendered to SVG with Vega. The role classes Vega attaches to each element (<code>role-title</code>, <code>role-axis-label</code>, <code>role-axis-title</code>, <code>role-legend</code>, <code>role-mark</code>) give the screen coordinates of the title, axis tick labels, axis titles, legend and marks. Each mark carries its original data row, so value, category and series are read with it. Because the tool starts from the specification and not from an image, no area has to be guessed.</p>
+<h3>Step 3. Compute "what stands out" from the data</h3>
+<ul>
+<li><b>Highlight</b>: a mark counts as highlighted if there is a conditional colour, or if there are exactly two fill colours and the minority is 25% or less <span class="tag t-qual">A22</span>.</li>
+<li><b>Most salient mark (S)</b>: the highlighted mark if there is one. Otherwise: bar = largest bar <span class="tag t-out">MF17</span>; line and area = the peak or trough farthest from the mean (or, if that is an end point, the largest change) <span class="tag t-qual">K21</span>; scatterplot = the point farthest from the trend; bubble = largest circle; pie = largest slice; stacked = the bar with the largest total (for stacked areas, a feature of the total line).</li>
+<li><b>Comparison target (C)</b>: bar = the neighbour that differs most from S, or the opposite extreme <span class="tag t-qual">T14</span><span class="tag t-qual">J20</span>; grouped bar = another cluster <span class="tag t-qual">BF24</span>; line = the opposite end point; pie = the second-largest slice.</li>
+<li><b>Overall shape (G)</b>: the area of all marks together. This is the state of taking in outline, trend or distribution at a glance, not individual values.</li>
+</ul>
+<h3>Step 4. Decide the starting point as a probability</h3>
+<p>The starting point is not fixed to one place; it is a probability distribution obtained by normalising per-element weights. Base weights are title 0.50, data area 0.32 (shared between overall shape and most salient mark), a category axis with words 0.08 (0.02 if numbers only), legend 0.05, annotation 0.05 and value axis 0.02. Missing elements drop out and the rest are renormalised.</p>
+<ul>
+<li>Why the title is largest: when a title is present 59% fixate it (76% top, 63% bottom) <span class="tag t-qual">B16</span>, and 65.6% of reading flows started at the title <span class="tag t-qual">SS26</span>. A bottom title is multiplied by 63/76.</li>
+<li>Data share: 70% goes to the most salient mark when there is a highlight, 45% otherwise. This follows the report that a salient chart element breaks the title-first pattern <span class="tag t-qual">SS26</span><span class="tag t-qual">A22</span>. The values 70% and 45% themselves are assumptions <span class="tag t-asm">assumed</span>.</li>
+<li>The relative sizes of the weights follow the "share of trials in which a region was among the first three visited" in 5 s free viewing (data 80.5%, title 67.5%, legend 40.5%, y-axis 40.3%, x-axis 18.7%) <span class="tag t-out">M17</span>. Because that figure is about the first three regions and not the first fixation, only the ranking was used.</li>
+<li><b>No position bias is applied.</b> Centre bias comes from natural-image research, and natural-image models do not fit abstract visualizations well <span class="tag t-qual">M18</span>. An upper-left bias has been reported for user interfaces and dashboards <span class="tag t-qual">UE23</span><span class="tag t-qual">DV25</span>. No direct evidence was found for a position bias on a single chart, so both biases are only listed in the evidence table and are not part of the model. The starting point depends on the role of each element alone.</li>
+</ul>
+<h3>Step 5. Choose the next look from a chart-specific state diagram</h3>
+<p>There are 10 states, one per graphical cue: title (T), category/time-axis labels (CL), category-axis title (CT), value-axis ticks (VL), value-axis title (VT), legend (LG), annotation (AN), overall shape (G), most salient mark (S) and comparison target (C). States missing from the chart drop out, so "cues that are never selected" arise naturally (a pie has no axis states, for example).</p>
+<p>A transition probability is the normalised product <b>base table × chart-type multiplier × revisit penalty</b>.</p>
+<ul>
+<li>The <b>base table</b> is built on the two-step observation "labels, legends and encodings first, then patterns" <span class="tag t-qual">Q24</span>, the novice sequence "constructing a frame → exploring" <span class="tag t-qual">L16</span>, and the chain "mark → its label → value axis" <span class="tag t-qual">SH25</span><span class="tag t-qual">DV25</span>.</li>
+<li><b>Chart-type multipliers</b>: grouped bars G→C ×4 (group comparison comes first) <span class="tag t-qual">BF24</span>; charts where colour encodes series (grouped and stacked bars, stacked areas, multi-series lines) G→LG ×2.6; scatterplots and bubbles G→axis title ×5–6 (both axes are quantitative, so their meaning must be known first); line and area T→G ×1.4 (trend dominates) <span class="tag t-qual">Q24</span>; pie S→LG ×2 (the slice's name is checked in the legend).</li>
+<li><b>With a highlight</b>, every transition into S is multiplied by 1.5 and S→CL by 1.4 <span class="tag t-qual">A22</span><span class="tag t-qual">DV25</span>.</li>
+<li><b>Revisit penalty</b>: a transition into an already-seen state is multiplied by 0.25 (legend 0.6, title 0.15). Only the legend is penalised lightly, following the finding that legends and titles are refixated most <span class="tag t-qual">B16</span>.</li>
+<li><b>Stopping</b>: reading cannot stop before step 3; after that the stopping probability rises by 0.10 per step. Having seen the most salient mark and at least one decoding state (title, axis, legend) adds 0.22; a weak pattern adds 0.15 <span class="tag t-qual">Q24</span>; the maximum is 10 steps. The numbers in the stopping rule are assumptions <span class="tag t-asm">assumed</span>.</li>
+</ul>
+<p>In the transition table, a <span class="tag t-qual">paper id</span> marks a value whose direction comes from that paper, <span class="tag t-out">yellow</span> marks evidence from outside the target venues, and <span class="tag t-asm">assumed</span> marks a value set without evidence. No paper reports transition probabilities directly, so every number is "direction and ranking from the papers, magnitude from the designer".</p>
+<h3>Step 6. Compute the probabilities exactly and choose the representative path</h3>
+<p>No random numbers and no sample of simulated readers are used. The probability of every combination of (step, current state, states seen so far) is expanded in turn, which gives exact values for the probability of viewing each element at least once, the mean number of steps, and the most probable complete paths. These equal the proportions for an infinitely large number of readers, so there is no reader count to set, and the same specification always gives the same result. The representative path starts at the state with the highest starting probability and repeatedly takes the next state with the highest transition probability given what has been seen; its length is the mean number of steps, rounded. Each step also shows "the share of readers who follow the same path this far", so you can see readers spreading out as the path goes on.</p>
+<h3>The heatmap and "how much is looked at"</h3>
+<p>The exact computation in Step 6 also yields the <b>expected number of visits</b> to each element (the expected number of steps spent in that state during one reading). Multiplying by a dwell weight and normalising to 100% gives the <b>share of attention</b>. The dwell weight is 1.3 for title, legend and annotation and 1.0 otherwise. The direction comes from the finding that text elements receive the longest dwell <span class="tag t-qual">B16</span>; the size 1.3 is an assumption <span class="tag t-asm">assumed</span>.</p>
+<p>The heatmap spreads each element's share of attention over that element's area. Title, axis titles, legend and annotation are spread evenly over their area; axis tick labels put half over the whole area and half at the position matching the most salient mark <span class="tag t-qual">DV25</span>; overall shape is spread widely over all marks; the most salient mark and the comparison target are concentrated on those marks. For bars, 60% goes to the end of the bar, where the value is read, and 40% to the whole bar <span class="tag t-qual">HB10</span>. How the share is spread (the half-and-half split, the blur width) is an assumption <span class="tag t-asm">assumed</span>. Colour is relative to the darkest spot, so heatmap colours cannot be compared directly between charts.</p>
+<h3>Step 7. Attach what is perceived at each step</h3>
+<p>The description for each step fills a sentence template for (state × chart type) with names and values computed from the data. The accuracy wording follows the ranking of encodings by judgement accuracy (position on a common scale > length > angle > area) <span class="tag t-qual">HB10</span>: bars and lines are "fairly accurate", upper stacked layers "less accurate" <span class="tag t-qual">T14</span>, pies "estimated from area and arc length" <span class="tag t-qual">SK16</span>, bubble size "only roughly".</p>
+<h3>Step 8. Build the messages</h3>
+<p>Message candidates go as far as statistics computed from the data (L2) and trends or patterns (L3) <span class="tag t-qual">LS22</span>. Which kind of statement comes first for each chart type follows proportions in the literature: extrema and value comparison for bars <span class="tag t-qual">Q24</span>, group comparison for grouped bars <span class="tag t-qual">BF24</span>, trend and the most prominent feature for lines <span class="tag t-qual">Q24</span><span class="tag t-qual">K21</span>, individual points and correlation for scatterplots <span class="tag t-qual">Q24</span><span class="tag t-qual">H14</span>, the total for stacked charts <span class="tag t-qual">F24</span>, and the largest share for pies. If there is a title, "the title wording itself" gets 0.33 <span class="tag t-qual">KO19</span>, and if there is a highlight, the message about the highlighted mark moves to the top <span class="tag t-qual">A22</span>. A caution is added when the value axis does not start at zero <span class="tag t-qual">C20</span> and for bar charts <span class="tag t-qual">X20</span>.</p>`;
+
+$('#refs').innerHTML='<h2>Evidence and how each finding is implemented</h2><p class="note">'+Object.values(REFS).filter(r=>r.inV).length+' entries are IEEE VIS / TVCG / ACM CHI / UIST / EuroVis (CGF) papers; the '+Object.values(REFS).filter(r=>!r.inV).length+' yellow entries are from other venues and are used only as supporting evidence. Please check the numbers under "What the paper reports" against the original papers before citing them.</p><table><tr><th style="width:44px">id</th><th style="width:24%">Paper</th><th style="width:33%">What the paper reports</th><th>How it is implemented in this model</th></tr>'+
+ Object.entries(REFS).map(([id,r])=>`<tr><td><span class="tag ${r.inV?'t-qual':'t-out'}">${id}</span></td><td>${esc(r.c)}<br><span class="note">${esc(r.v)}${r.d?' · DOI '+r.d:''}</span></td><td>${esc(r.f)}</td><td>${esc(r.i)}</td></tr>`).join('')+'</table>';
+
+$('#lim').innerHTML=`
+<h2>Limitations — what to know before using the results</h2>
+<ul>
+<li><b>This is a prediction, not a measurement.</b> No gaze recording of anyone viewing this chart is used. The output means "if the tendencies in prior research hold, this is a likely way to read it".</li>
+<li><b>The magnitudes of the transition probabilities are the designer's choice.</b> What comes from the papers is direction and ranking (what comes first, what is more common); no paper reports a value such as 0.34. To change the values, edit the <code>BASE</code>, <code>MULT</code> and <code>START</code> tables in the code.</li>
+<li><b>Direct evidence on order for each chart type is thin.</b> Studies that measured element-level reading order with eye tracking concentrate on bar charts and dashboards. The state diagrams for line, scatterplot, pie and stacked area charts are inferred from think-aloud and perception experiments.</li>
+<li><b>The evidence mixes conditions.</b> Results from a 10 s memory task, 45 s free viewing, self-report and written conclusions are merged into one model of "a general reader seeing the chart for the first time". With a task, the order changes a great deal.</li>
+<li><b>Individual differences are not modelled.</b> There is no effect of expertise, background knowledge or reading direction. Paths branch because of the transition probabilities, not because different reader types are modelled.</li>
+<li><b>Messages stop at L2 and L3.</b> The tool does not produce interpretation that needs background knowledge (L4), and it does not judge what the title actually claims.</li>
+<li><b>Scope</b>: the specification of a single chart (for layers, the first primary mark). concat, repeat, facet, maps and treemaps are not supported. Data from an external URL works only if the browser can load it.</li>
+<li><b>The heatmap works at element level.</b> It is not a saliency model that computes conspicuity pixel by pixel; it spreads each element's share of attention over its area, and can hardly tell where within one element people look more. It does not predict dwell time in seconds, and the dwell weight of 1.3 is an assumption.</li>
+<li><b>The model has not been validated.</b> Its predictions have never been compared with human gaze recordings. For research use, first measure the agreement of the representative path against public gaze data such as MASSVIS or your own recordings.</li>
+</ul>`;
+
+loadEx(0); window.addEventListener('load',()=>run());
+</script>
+</body>
+</html>
