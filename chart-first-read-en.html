@@ -663,7 +663,8 @@ function drawOverlay(model,sim,X){
   
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   const P=pts.map((p,i)=>{const st=sim.rep[i],b=p.box;let x=p.c.x,y=p.c.y;
-    if(['T','CT','VT','LG','AN'].includes(st)){ 
+    if(st==='T'){x=b.x+b.w/2;y=b.y-10;if(y<13)y=b.y+b.h+10}
+    else if(['CT','VT','LG','AN'].includes(st)){ 
       if(b.w>=b.h){x=b.x-15;if(x<13)x=b.x+b.w+15}else{y=b.y-15;if(y<13)y=b.y+b.h+15}}
     else if(st==='CL'||st==='VL'){const horizAxis=b.w>=b.h;if(horizAxis)y=b.y+b.h+12;else x=b.x-12}
     else if((st==='S'||st==='C')&&Math.max(b.w,b.h)<34){x+=14;y-=14} 
