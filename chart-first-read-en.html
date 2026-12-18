@@ -60,6 +60,32 @@ th{background:#f1f3f6;font-weight:600}
 .prose{max-width:900px}.prose p{margin:8px 0}.prose li{margin:4px 0}
 code{font:12px ui-monospace,Menlo,Consolas,monospace;background:#f1f3f6;padding:0 4px;border-radius:3px}
 details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px}
+.t-off{opacity:.38;text-decoration:line-through}
+.rackbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
+.rackbar .ghost{padding:4px 10px;font-size:12.5px}.rackbar .gon{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gnote{background:#f5f8ff;border-left:3px solid var(--acc2);padding:6px 10px;margin:6px 0}
+.fgroup{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;padding:6px 0;border-top:1px solid #eef0f3}
+.fgl{font-size:11.5px;color:var(--mute);width:100%;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px dashed #b6bfcc;border-radius:16px;padding:2px 9px 2px 3px;font-size:12px;cursor:pointer;background:#fff;color:#64748b;user-select:none}
+.chip.on{border:1px solid #f0b48f;background:var(--soft);color:var(--ink)}
+.chip.sel{outline:2px solid var(--acc2);outline-offset:1px}
+.chip.dim .cn{opacity:.55}
+.chip .cn b{font-weight:700;margin-right:2px}
+.sw{width:28px;height:16px;border-radius:8px;border:0;background:#cbd5e1;position:relative;cursor:pointer;padding:0;flex:none}
+.sw b{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .12s}
+.chip.on .sw{background:var(--acc)}.chip.on .sw b{left:14px}
+.fx{display:inline-flex;gap:2px}.fx i{width:5px;height:5px;border-radius:50%;background:#d5dbe3}.fx i.f{background:#7c3aed}
+#fdetail:not(:empty){margin-bottom:16px;border:1px solid #c9b8f5;border-radius:8px;padding:10px 14px;background:#fff;font-size:13px}
+#spec{height:150px}
+@media(min-width:901px){.leftcol{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:2px}}
+.leftcol .chip{font-size:11.5px}
+#fdetail p{margin:6px 0}.fhead{font-size:14px}
+.feff{border-left:3px solid #7c3aed;background:#f7f4ff;padding:6px 10px;margin:8px 0;border-radius:0 6px 6px 0}
+.feff ul{margin:4px 0;padding-left:18px}.feff li{margin:3px 0}
+.up{color:#15803d;font-weight:600}.dn{color:#b91c1c;font-weight:600}
+.fq{border-left:3px solid var(--acc2);background:#f5f8ff;padding:8px 10px;margin:8px 0;border-radius:0 6px 6px 0}
+.qopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fres{padding:6px 10px;border-radius:6px;margin:8px 0}.fres.ok{background:#eaf7ee;color:#166534}.fres.no{background:#fef3c7;color:#92400e}
 </style>
 </head>
 <body>
@@ -76,7 +102,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
 <main>
 <section id="t-run" class="tab on">
  <div class="grid">
-  <div>
+  <div class="leftcol">
    <div class="card">
     <h2>1. Vega-Lite specification</h2>
     <label>Example charts (10 types)</label>
@@ -87,8 +113,10 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
     <div id="err"></div>
     <p class="note">There is nothing to configure. No random numbers are used: the probabilities of the state diagram are computed exactly, so the same specification always gives the same result.</p>
    </div>
+   <div class="card"><h2>Filter rack — plug papers in and out</h2><p class="note">Each filter is one paper. Click a name to see how that paper changes the prediction for this chart; click its switch to actually plug it in or pull it out. The dots (●) show how large the filter's effect is on this chart.</p><div id="rack"></div></div>
   </div>
   <div>
+   <div id="fdetail"></div>
    <div class="card">
     <h2>2. Reading order and heatmap <span id="typeBadge" class="badge"></span></h2>
     <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div><br>
@@ -203,7 +231,7 @@ SH25:{c:'Shi et al., "Chartist: Task-driven Eye Movement Control for Chart Readi
  i:'The chain "mark → category-axis label → value-axis ticks" and the structure that allows revisits (an already-seen state can be visited again with low probability).'},
 UE23:{c:'Jiang et al., "UEyes: Understanding Visual Saliency across User Interface Types"',v:'ACM CHI 2023',d:'10.1145/3544548.3581096',inV:1,
  f:'On user interfaces and posters, fixations concentrate toward the upper left, not the centre.',
- i:'Listed only as evidence collected on position bias. It is a result about user interfaces and is not applied in the model.'},
+ i:'Not applied by default (listed as evidence on position bias). When the filter is plugged in, starting weights are multiplied by a factor (0.5–2×) that grows toward the top-left corner. Experimental, because the result is about UIs.'},
 M17:{c:'Matzen et al., "Patterns of Attention: How Data Visualizations Are Read"',v:'HCI International 2017 (outside the target venues)',d:'',inV:0,
  f:'In 5 s free viewing, share of trials in which a region was among the first three visited: data 80.5%, title 67.5%, data labels 50.8%, legend 40.5%, y-axis 40.3%, x-axis 18.7%. Title fixations peak at 0.75–1 s and data overtakes at about 1.5 s. Axes with words 56.4%, numeric-only axes 22.0%.',
  i:'The relative size of the starting-point weights (title and data ≫ legend and axes), and the reason a category axis with words (0.08) is weighted above a numeric axis (0.02). Used only as supporting evidence because it is outside the target venues.'},
@@ -212,6 +240,16 @@ MF17:{c:'Michal & Franconeri, "Visual routines are associated with specific grap
  i:'The reason the "most salient mark" of a bar chart without a highlight is the largest bar (supporting evidence only, since the result comes from a task condition).'}
 };
 
+
+const FG=[["start", "Where reading starts"], ["move", "Where the eye goes next"], ["sal", "What stands out"], ["msg", "What message is taken"], ["per", "How it is perceived"], ["info", "Design rationale (not in the computation)"]];
+const FM={"B16": ["start", "Title and text first, and longest"], "SS26": ["start", "Title by role, not position"], "M17": ["start", "First three stops: data and title"], "UE23": ["start", "Top-left bias (experimental)"], "Q24": ["move", "Decode first, then patterns"], "DV25": ["move", "Highlighted mark → its axis label"], "SH25": ["move", "Label → mark → read value"], "Y23": ["move", "Encoding first, then values"], "L16": ["move", "Novices build a frame"], "ST23": ["move", "Annotations pull the eye"], "A22": ["sal", "Highlight colour creates focus"], "MF17": ["sal", "First glance to the largest bar"], "K21": ["sal", "The prominent feature of a line"], "J20": ["sal", "Comparison by visible difference"], "T14": ["sal", "Adjacent bars compare best"], "BF24": ["msg", "Groups are compared first"], "X22": ["msg", "Bar arrangement changes comparisons"], "F24": ["msg", "Sorting and stacking change the message"], "KO19": ["msg", "The title takes over recall"], "H14": ["msg", "Stronger correlation is seen better"], "LS22": ["msg", "Four levels of message"], "X20": ["msg", "Illusion-of-causality caution"], "C20": ["msg", "Truncated-axis caution"], "HB10": ["per", "Position > length > angle > area"], "SK16": ["per", "Pies are not read by angle"], "VL17": ["info", "Why these ten chart types"], "M18": ["info", "Natural-image saliency does not fit"], "BY17": ["info", "Importance is not order"]};
+const FT={"rackTitle": "Filter rack — plug papers in and out", "rackNote": "Each filter is one paper. Click a name to see how that paper changes the prediction for this chart; click its switch to actually plug it in or pull it out. The dots (●) show how large the filter's effect is on this chart.", "all": "Plug in all", "none": "Pull out all", "dflt": "Defaults", "game": "Guessing game", "gameOn": "End game", "count": "Filters plugged in", "score": "Score", "gameNote": "Game: you start with an empty reader (no filters). Each time you press a switch, you are asked to guess the effect before the filter goes in.", "finding": "What the paper found", "impl": "What it does in the model", "isOn": "Currently plugged in. What this filter changes on this chart:", "isOff": "Currently pulled out. Plugging it in would change, on this chart:", "put": "Plug this filter in", "take": "Pull this filter out", "noEff": "This filter changes nothing on this chart. Its effect shows on other chart types, or on charts with the element the paper is about (highlight colour, legend, annotation, truncated axis, and so on).", "infoOnly": "This paper is a rationale for how the model was designed. It is not part of the computation, so plugging it in or out leaves the prediction unchanged.", "dispOnly": "The numbers stay the same; only the wording and labels in the step descriptions change (phase labels, message levels, accuracy notes).", "eStart": "Starting point", "eAttn": "Attention share", "ePath": "Representative path", "eSal": "The most salient mark becomes a different one", "eMsg": "First message", "eMsgP": "Message weight", "eWarn": "A caution appears", "without": "without", "with_": "with", "ghostOn": "The grey dotted line on the chart is the path without this filter.", "ghostOff": "The grey dotted line on the chart is the path with this filter.", "qPut": "If you plug this filter in, which element gains the most attention share?", "qTake": "If you pull this filter out, which element gains the most attention share?", "optNone": "Hardly anything changes", "right": "Correct", "wrong": "Not quite", "ans": "Answer", "gamePick": "Press a switch to plug a filter in. You will be asked about its effect first.", "offDefault": "off by default", "tiny": "a very small change", "pp": " pts"};
+const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
+let ON=new Set(F_DEFAULT);
+const on=id=>ON.has(id);
+const fr=ids=>{const a=(ids||'').split(' ').filter(Boolean);return a.length?a.filter(on).length/a.length:1};
+const mix=(v,n,ids)=>n+(v-n)*fr(ids);
+let CTX=null,SEL=null,GHOST=null,FX={},GAME={on:false,score:0,total:0,q:null,res:null};
 
 const ST={T:'Title',CL:'Category/time-axis labels',CT:'Category-axis title',VL:'Value-axis ticks',VT:'Value-axis title',LG:'Legend',AN:'Annotation text',G:'Overall shape',S:'Most salient mark',C:'Comparison target'};
 function SL(s,info){const xy=info&&['scatter','bubble'].includes(info.type);
@@ -360,15 +398,15 @@ function features(info,X){
   const f={flat:false,highlight:null}, M=X.marks, Sx=X.series, ty=info.type;
   const pad=(c,r=14)=>({x:c.x-r,y:c.y-r,w:2*r,h:2*r});
   
-  if(M.length>2&&!['stacked','grouped','sarea'].includes(ty)){
+  if(on('A22')&&M.length>2&&!['stacked','grouped','sarea'].includes(ty)){
     const cnt={};M.forEach(m=>cnt[m.fill]=(cnt[m.fill]||0)+1);const ks=Object.keys(cnt);
     if(ks.length===2){const minor=cnt[ks[0]]<cnt[ks[1]]?ks[0]:ks[1];if(cnt[minor]/M.length<=.25)f.highlight=M.filter(m=>m.fill===minor)}
   }
   if(['bar','hist'].includes(ty)&&M.length){
     const vs=M.map(m=>m.v), mx=M[vs.indexOf(Math.max(...vs))], mn=M[vs.indexOf(Math.min(...vs))];
-    const S=f.highlight?f.highlight[0]:mx, i=M.indexOf(S);
+    const rd=M.slice().sort((a,b)=>a.box.x-b.box.x||a.box.y-b.box.y)[0];f.byOrder=ty==='bar'&&!on('MF17')&&!f.highlight;const S=f.highlight?f.highlight[0]:(f.byOrder?rd:mx), i=M.indexOf(S);
     const nb=[M[i-1],M[i+1]].filter(Boolean).sort((a,b)=>Math.abs(b.v-S.v)-Math.abs(a.v-S.v))[0];
-    const Cc=(S===mx?mn:mx); const cmp=(nb&&Math.abs(nb.v-S.v)>=.5*Math.abs(Cc.v-S.v))?nb:Cc;
+    const Cc=(S===mx?mn:mx); const cmp=((on('J20')||on('T14'))&&nb&&Math.abs(nb.v-S.v)>=.5*Math.abs(Cc.v-S.v))?nb:Cc;
     const order=M.slice().sort((a,b)=>a.box.x-b.box.x||a.box.y-b.box.y).map(m=>m.v);
     const sorted=order.every((v,k)=>k===0||v<=order[k-1])||order.every((v,k)=>k===0||v>=order[k-1]);
     Object.assign(f,{mx,mn,S,Cmp:cmp,sorted,cv:sd(vs)/(mean(vs)||1),G:bbox(M.map(m=>m.c))});
@@ -408,7 +446,8 @@ function features(info,X){
     if((feat===first||feat===last)&&inner.length){ 
       let bj=null;for(let k=1;k<P.length;k++){const d=Math.abs(P[k].v-P[k-1].v);if(!bj||d>bj.d)bj={d,p:P[k],up:P[k].v>P[k-1].v}}
       if(bj&&bj.d>1.2*s){feat=bj.p;kind=bj.up?'jump':'drop'}else kind=feat===pk?'high point':'low point'}
-    if(ty==='line'&&Sx.length>1){let cr=null;for(let a=0;a<Sx.length;a++)for(let b=a+1;b<Sx.length;b++){const A=Sx[a].pts,B=Sx[b].pts,n=Math.min(A.length,B.length);if(n<2)continue;
+    if(!on('K21')){feat=pk;kind='high point'}
+    if(on('K21')&&ty==='line'&&Sx.length>1){let cr=null;for(let a=0;a<Sx.length;a++)for(let b=a+1;b<Sx.length;b++){const A=Sx[a].pts,B=Sx[b].pts,n=Math.min(A.length,B.length);if(n<2)continue;
         const s0=Math.sign(A[0].v-B[0].v),s1=Math.sign(A[n-1].v-B[n-1].v);if(s0&&s1&&s0!==s1){let k=1;while(k<n-1&&Math.sign(A[k].v-B[k].v)===s0)k++;
           const gap=Math.abs(A[n-1].v-B[n-1].v);if(!cr||gap>cr.gap)cr={gap,up:s1>0?Sx[a].name:Sx[b].name,dn:s1>0?Sx[b].name:Sx[a].name,p:{x:(A[k].x+A[k-1].x)/2,y:(A[k].y+B[k].y+A[k-1].y+B[k-1].y)/4,xv:A[k].xv,v:(A[k].v+B[k].v)/2}}}}
       if(cr){f.cross=cr;feat=cr.p;kind='crossover'}}
@@ -456,33 +495,35 @@ function buildModel(info,X,f){
   if(has.C)pos.C={box:f.Cmp.box,c:cb(f.Cmp)};
   
   if(has.S&&info.type!=='pie'){const sp=f.S.top||pos.S.c, sc=pos.S.c, cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-    if(pos.CL){const b=pos.CL.box;pos.CL.c=info.horiz?{x:b.x+b.w/2,y:cl(sc.y,b.y,b.y+b.h)}:{x:cl(sc.x,b.x,b.x+b.w),y:b.y+b.h/2}}
-    if(pos.VL){const b=pos.VL.box;pos.VL.c=info.horiz?{x:cl(sp.x,b.x,b.x+b.w),y:b.y+b.h/2}:{x:b.x+b.w/2,y:cl(sp.y,b.y,b.y+b.h)}}}
+    if(pos.CL&&on('DV25')){const b=pos.CL.box;pos.CL.c=info.horiz?{x:b.x+b.w/2,y:cl(sc.y,b.y,b.y+b.h)}:{x:cl(sc.x,b.x,b.x+b.w),y:b.y+b.h/2}}
+    if(pos.VL&&on('SH25')){const b=pos.VL.box;pos.VL.c=info.horiz?{x:cl(sp.x,b.x,b.x+b.w),y:b.y+b.h/2}:{x:b.x+b.w/2,y:cl(sp.y,b.y,b.y+b.h)}}}
   const states=Object.keys(ST).filter(k=>has[k]);
   
-  const hl=!!f.highlight, shareS=has.S?(hl?.7:.45):0;
-  const sw={};
-  if(has.T)sw.T=START.T*(info.titleBottom?63/76:1);
-  if(has.G)sw.G=START.DATA*(1-shareS);
-  if(has.S)sw.S=START.DATA*shareS;
-  if(has.CL)sw.CL=A.CL.words?START.CLw:START.CLn;
-  if(has.VL)sw.VL=START.VL;
-  if(has.LG)sw.LG=START.LG;
+  const hl=!!f.highlight, shareS=has.S?(hl?mix(.7,.5,'A22 SS26'):.45):0, n0=.1;
+  const sw={}, DATA=mix(START.DATA,2*n0,'M17');
+  if(has.T)sw.T=mix(START.T,n0,'B16 SS26 M17')*(info.titleBottom&&on('B16')?63/76:1);
+  if(has.G)sw.G=DATA*(1-shareS);
+  if(has.S)sw.S=DATA*shareS;
+  if(has.CL)sw.CL=mix(A.CL.words?START.CLw:START.CLn,n0,'M17');
+  if(has.VL)sw.VL=mix(START.VL,n0,'M17');
+  if(has.LG)sw.LG=mix(START.LG,n0,'M17');
   if(has.AN)sw.AN=START.AN;
+  if(on('UE23')){let W0=1,H0=1;for(const k in pos){W0=Math.max(W0,pos[k].box.x+pos[k].box.w);H0=Math.max(H0,pos[k].box.y+pos[k].box.h)}
+    for(const k in sw){const c=pos[k].c;sw[k]*=.5+1.5*(1-Math.hypot(c.x,c.y)/Math.hypot(W0,H0))}}
   const tot=Object.values(sw).reduce((a,b)=>a+b,0); const start={};for(const k in sw)start[k]=sw[k]/tot;
   
   const mult={...MULT[info.type]||{}}; if(info.multi)Object.assign(mult,MULTI_LINE);
-  if(hl){for(const a of states)if(a!=='S')mult[a+'>S']=[(mult[a+'>S']||[1])[0]*1.5,'A22'];mult['S>CL']=[(mult['S>CL']||[1])[0]*1.4,'DV25']}
+  const hx=k=>hl?((k.slice(-2)==='>S'?1.5:1)*(k==='S>CL'&&on('DV25')?1.4:1)):1, em=k=>{const m=mult[k];return (m?1+(m[0]-1)*fr(m[1]):1)*hx(k)};
   const W={};
-  for(const a of states){W[a]={};for(const b in BASE[a]||{}){if(!has[b])continue;const m=mult[a+'>'+b];W[a][b]=BASE[a][b][0]*(m?m[0]:1)}
+  for(const a of states){W[a]={};for(const b in BASE[a]||{}){if(!has[b])continue;W[a][b]=mix(BASE[a][b][0],.11,BASE[a][b][2])*em(a+'>'+b)}
     
-    for(const k in mult){const [x,y]=k.split('>');if(x===a&&has[y]&&!(y in W[a]))W[a][y]=.08*mult[k][0]}}
+    for(const k in mult){const [x,y]=k.split('>');if(x===a&&has[y]&&!(y in W[a])&&fr(mult[k][1])>0)W[a][y]=.08*em(k)}}
   return {states,start,W,pos,has,mult,hl};
 }
-function nextDist(model,cur,seen){const w={};let t=0;for(const b in model.W[cur]){let v=model.W[cur][b];if(seen[b])v*=(b==='LG'?.6:b==='T'?.15:.25);w[b]=v;t+=v}for(const b in w)w[b]/=t||1;return w}
-function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||seen.CT||seen.VT||seen.T;return Math.min(.9,.10*(k-2)+(seen.S&&dec?.22:0)+(flat?.15:0))}
+function nextDist(model,cur,seen){const w={};let t=0;for(const b in model.W[cur]){let v=model.W[cur][b];if(seen[b])v*=(b==='LG'&&on('B16')?.6:b==='T'?.15:.25);w[b]=v;t+=v}for(const b in w)w[b]/=t||1;return w}
+function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||seen.CT||seen.VT||seen.T;return Math.min(.9,.10*(k-2)+(seen.S&&dec?.22:0)+(flat&&on('Q24')?.15:0))}
 
-function solve(model,f){
+function solve(model,f,lite){
   const S=model.states, bit={};S.forEach((s,i)=>bit[s]=1<<i);
   const seenOf=m=>{const o={};S.forEach(s=>{if(m&bit[s])o[s]=1});return o};
   const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;
@@ -500,23 +541,24 @@ function solve(model,f){
     share.push(share[k-1]*(1-pEnd(k,seenR,f.flat))*d[nx]);rep.push(nx);probs.push(d[nx]);seenR[nx]=1}
   
   const paths=[];
-  for(const s in model.start)(function walk(path,seen,p){const k=path.length,cur=path[k-1],d=nextDist(model,cur,seen);
+  if(!lite)for(const s in model.start)(function walk(path,seen,p){const k=path.length,cur=path[k-1],d=nextDist(model,cur,seen);
     const stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
     if(p*stop>=5e-5)paths.push([path.join(' → '),p*stop]);
     if(stop<1)for(const b in d){const q=p*(1-stop)*d[b];if(q>=5e-5)walk(path.concat(b),{...seen,[b]:1},q)}
   })([s],{[s]:1},model.start[s]);
   paths.sort((a,b)=>b[1]-a[1]);
-  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
+  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
   return {visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
 }
 
 
-const refTag=ids=>ids.split(' ').filter(Boolean).map(id=>`<span class="tag ${REFS[id]&&REFS[id].inV?'t-qual':'t-out'}" title="${esc(REFS[id]?REFS[id].c:id)}">${id}</span>`).join('');
+const refTag=ids=>ids.split(' ').filter(Boolean).map(id=>`<span class="tag ${REFS[id]&&REFS[id].inV?'t-qual':'t-out'}${on(id)?'':' t-off'}" title="${esc(REFS[id]?REFS[id].c:id)}">${id}</span>`).join('');
 function percept(state,info,f,X){
   const ty=info.type, q=Qj, S=f.S||{}, Cm=f.Cmp||{};
   const acc={bar:'Bar ends are read as positions on a common scale, so comparisons are fairly accurate',grouped:'Bar ends are read as positions on a common scale, so comparisons are fairly accurate',hist:'Bar height is read as frequency',
     stacked:'The bottom layer and the full height share a baseline and are easy to read; segments stacked above must be judged by length alone and are less accurate',line:'Point height and slope are read together',area:'The height and slope of the top edge and the size of the filled area are read together',
     sarea:'The top edge (the total) and the bottom layer are easy to read; middle layers must be judged by thickness alone and are less accurate',scatter:'The point is read by its position on both axes',bubble:'Position is judged accurately, circle size (area) only roughly',pie:'Shares are estimated from each slice\'s area and arc length (angle is the least-used cue)',other:'The position and size of the marks are read'}[ty];
+  const ACC=on('HB10')?' '+acc+'.':'';
   switch(state){
    case 'T':return ['framing',`Reads the title ${q(info.title)} and decides what the chart is about. Later interpretation leans toward this wording.`,'B16 SS26 KO19'];
    case 'G':{const g={bar:'Takes in the outline of bar heights at a glance (average height, how ragged it is).',grouped:'The clusters of bars appear as chunks. Bars that sit close together are perceived as one group.',stacked:info.norm?'All bars have the same length, so what shows first is how the colour-band boundaries shift from bar to bar.':'The outline of the full height of the stacked bars shows first.',hist:'The shape of the distribution (where it is high, which way the tail runs) shows first.',
@@ -524,16 +566,17 @@ function percept(state,info,f,X){
       scatter:'The shape of the point cloud (its tilt, spread, and where points cluster) shows first.',bubble:'The shape of the point cloud and any unusually large circle show together.',pie:'How many slices the circle has, and how evenly it is divided, shows first.',other:'The overall arrangement of the marks shows first.'}[ty];
       return ['exploring',g,ty==='grouped'?'BF24 J20':ty==='pie'?'SK16':['scatter','bubble'].includes(ty)?'H14 Q24':ty==='stacked'?'X22 T14':'Q24 J20'];}
    case 'S':{let s;
-      if(f.highlight)s=`The colour-highlighted mark${S.label?' '+q(S.label):''} differs from its surroundings and stands out. ${acc}.`;
-      else if(ty==='bar')s=`The eye goes to the largest bar, ${q(S.label)}. ${acc}.`;
-      else if(ty==='hist')s=`The eye goes to the tallest bin, ${q(S.label)}. ${acc}.`;
-      else if(ty==='grouped')s=`The eye goes to the largest bar (${q(S.ser)} in ${q(S.label)}). ${acc}.`;
+      if(f.highlight)s=`The colour-highlighted mark${S.label?' '+q(S.label):''} differs from its surroundings and stands out.${ACC}`;
+      else if(ty==='bar'&&f.byOrder)s=`Reading starts at the first bar, ${q(S.label)}.${ACC}`;
+      else if(ty==='bar')s=`The eye goes to the largest bar, ${q(S.label)}.${ACC}`;
+      else if(ty==='hist')s=`The eye goes to the tallest bin, ${q(S.label)}.${ACC}`;
+      else if(ty==='grouped')s=`The eye goes to the largest bar (${q(S.ser)} in ${q(S.label)}).${ACC}`;
       else if(ty==='stacked'&&info.norm)s=`The eye goes to the longest segment (${q(S.ser)} in ${q(S.label)}). Segments at either end of a bar share a baseline and are easy to read; middle segments must be judged by length alone and are less accurate.`;
-      else if(ty==='stacked')s=`The eye goes to the bar with the greatest total height, ${q(S.label)}. ${acc}.`;
-      else if(['line','area','sarea'].includes(ty))s=S.kind==='crossover'?`The eye goes to where two lines cross, around ${q(S.label)}. A change in rank is the most prominent feature of a line chart.`:`The eye goes to the most prominent feature, the ${S.kind} around ${q(S.label)}. ${acc}.`;
-      else if(ty==='bubble')s=`The eye goes to the largest circle. ${acc}.`;
-      else if(ty==='scatter')s=`The eye goes to ${f.out?'the point that sits apart from the cloud':'a point at the edge of the cloud'}. ${acc}.`;
-      else if(ty==='pie')s=`The eye goes to the largest slice, ${q(S.label)}. ${acc}.`;
+      else if(ty==='stacked')s=`The eye goes to the bar with the greatest total height, ${q(S.label)}.${ACC}`;
+      else if(['line','area','sarea'].includes(ty))s=S.kind==='crossover'?`The eye goes to where two lines cross, around ${q(S.label)}. A change in rank is the most prominent feature of a line chart.`:`The eye goes to the most prominent feature, the ${S.kind} around ${q(S.label)}.${ACC}`;
+      else if(ty==='bubble')s=`The eye goes to the largest circle.${ACC}`;
+      else if(ty==='scatter')s=`The eye goes to ${f.out?'the point that sits apart from the cloud':'a point at the edge of the cloud'}.${ACC}`;
+      else if(ty==='pie')s=`The eye goes to the largest slice, ${q(S.label)}.${ACC}`;
       else s='The eye goes to the largest mark.';
       return ['exploring',s,f.highlight?'A22 SS26':ty==='bar'?'MF17 HB10 Q24':ty==='pie'?'SK16 HB10':['line','area','sarea'].includes(ty)?'K21 HB10':ty==='stacked'?'T14 HB10':'Q24 HB10'];}
    case 'C':{let s;
@@ -556,15 +599,15 @@ function percept(state,info,f,X){
 }
 function messages(info,f,X){
   const ty=info.type, q=Qj, out=[], warn=[];
-  const add=(w,lv,text,ref)=>out.push({w,lv,text,ref});
+  const add=(w,lv,text,ref)=>out.push({w:mix(w,.3,ref),lv,text,ref});
   if(f.highlight&&f.S){const s=f.S;add(.5,'L2',`The point of this chart is the highlighted ${s.label?q(s.label):'mark'}${isFinite(s.v)&&ty!=='pie'?' (value '+fmt(s.v)+')':ty==='pie'?' (about '+pct(s.v)+')':''}.`,'A22')}
-  if(ty==='bar'){const k=f.mn.v>0?f.mx.v/f.mn.v:null, b=f.sorted?1.25:1;
+  if(ty==='bar'){const k=f.mn.v>0?f.mx.v/f.mn.v:null, b=f.sorted&&on('F24')?1.25:1;
     add(.44*b,'L2',`${q(f.mx.label)} is the largest (${fmt(f.mx.v)}). The smallest is ${q(f.mn.label)} (${fmt(f.mn.v)}).`,f.sorted?'Q24 F24':'Q24');
     add(.39,'L2',k?`${q(f.mx.label)} is about ${fmt(k)} times ${q(f.mn.label)}.`:`${q(f.mx.label)} is far larger than ${q(f.mn.label)}.`,'Q24 T14');
     if(f.sorted)add(.16,'L3','The bars are in order of size, so the ranking can be read directly.','Q24 F24');
     else if(info.catType==='ordinal'||info.temporal)add(.16,'L3','Read in order, the values show a changing course.','Q24');
     else add(.16,'L3',f.cv<.15?'The categories do not differ much.':'The values differ a lot between categories.','Q24');
-    warn.push(['The difference between two categories is easily read as cause and effect. Bar charts are read as causal more than scatterplots.','X20'])}
+    if(on('X20'))warn.push(['The difference between two categories is easily read as cause and effect. Bar charts are read as causal more than scatterplots.','X20'])}
   if(ty==='hist'){const dir=f.skew>.6?'has a longer tail to the right (toward large values)':f.skew<-.6?'has a longer tail to the left (toward small values)':'is roughly symmetric';
     add(.5,'L2',`Values are most concentrated in the ${q(f.mx.label)} bin (about ${pct(f.modeShare)} of the total).`,'Q24');add(.3,'L3',`The distribution ${dir}.`,'Q24 LS22');
     add(.2,'L2',`The values range from ${fmt(Math.min(...X.marks.map(m=>m.lo)))} to ${fmt(Math.max(...X.marks.map(m=>m.hi)))}.`,'Q24')}
@@ -592,7 +635,7 @@ function messages(info,f,X){
   if(['scatter','bubble'].includes(ty)){const ar=Math.abs(f.r), xn=info.e.x&&(info.e.x.title||info.e.x.field)||'x', yn=info.e.y&&(info.e.y.title||info.e.y.field)||'y';
     if(ty==='bubble'&&f.bigB)add(.4,'L2',`The largest circle stands out (${q(xn)} ${fmt(f.bigB.xv)}, ${q(yn)} ${fmt(f.bigB.v)}). Differences in circle size are judged only roughly.`,'HB10');
     add(.45,'L2',f.out?`One point sits apart from the others (${q(xn)} ${fmt(f.out.xv)}, ${q(yn)} ${fmt(f.out.v)}).`:'The positions of a few individual points are read. No point lies far from the cloud.','Q24');
-    if(ar>=.3)add(.35*(.5+ar),'L3',`There is a ${ar>.7?'clear ':''}tendency for ${q(yn)} to ${f.r>0?'increase':'decrease'} as ${q(xn)} increases.`,'H14 Q24');
+    if(ar>=.3)add(on('H14')?.35*(.5+ar):.35,'L3',`There is a ${ar>.7?'clear ':''}tendency for ${q(yn)} to ${f.r>0?'increase':'decrease'} as ${q(xn)} increases.`,'H14 Q24');
     else add(.12,'L3',`No clear relationship is visible between ${q(xn)} and ${q(yn)}.`,'H14');
     if(f.sers.length>1)add(.16,'L3',`Checks whether the ${f.sers.length} colour-coded groups occupy different regions.`,'Q24')}
   if(ty==='pie'){const o=f.o;
@@ -600,9 +643,9 @@ function messages(info,f,X){
     if(o[1])add(.25,'L2',`${q(o[0].label)} and ${q(o[1].label)} together make up about ${pct(o[0].v+o[1].v)}.`,'SK16');
     if(f.small.length>1)add(.2,'L3',`The ${f.small.length} small slices are hard to tell apart by size.`,'HB10 SK16')}
   if(ty==='other'&&f.S)add(.5,'L2','This chart type is handled by the general model only. The prediction goes no further than "the largest mark is noticed first".','Q24');
-  if(info.trunc)warn.push(['The value axis does not start at zero. Differences feel larger than they are.','C20']);
-  const tot=out.reduce((s,m)=>s+m.w,0)||1; out.forEach(m=>m.p=m.w/tot*(info.title?.67:1));
-  if(info.title)out.push({p:.33,lv:'title',text:`Remembers the title wording itself, ${q(info.title)}, as the main message.`,ref:'KO19 B16'});
+  if(info.trunc&&on('C20'))warn.push(['The value axis does not start at zero. Differences feel larger than they are.','C20']);
+  const tot=out.reduce((s,m)=>s+m.w,0)||1; out.forEach(m=>m.p=m.w/tot*(info.title&&on('KO19')?.67:1));
+  if(info.title&&on('KO19'))out.push({p:.33,lv:'title',text:`Remembers the title wording itself, ${q(info.title)}, as the main message.`,ref:'KO19 B16'});
   out.sort((a,b)=>b.p-a.p);
   return {out,warn};
 }
@@ -615,6 +658,8 @@ function drawOverlay(model,sim,X){
   o.setAttribute('width',W);o.setAttribute('height',H);
   const defs=sv('defs',{},o);const mk=sv('marker',{id:'ah',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);sv('path',{d:'M0,0L10,5L0,10z',fill:'#c2410c'},mk);
   const pts=sim.rep.map(s=>model.pos[s]);
+  if(GHOST&&GHOST.length>1){sv('path',{d:GHOST.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(''),fill:'none',stroke:'#475569','stroke-width':2.5,'stroke-dasharray':'1 6','stroke-linecap':'round',opacity:.85},o);
+    GHOST.forEach((p,i)=>{sv('circle',{cx:p.x,cy:p.y,r:7.5,fill:'#fff',stroke:'#475569','stroke-width':1.5},o);sv('text',{x:p.x,y:p.y+3.4,'text-anchor':'middle','font-size':9.5,'font-weight':700,fill:'#475569','font-family':'sans-serif'},o,i+1)})}
   
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   const P=pts.map((p,i)=>{const st=sim.rep[i],b=p.box;let x=p.c.x,y=p.c.y;
@@ -638,7 +683,7 @@ function heatPoints(model,X,f,sim,info){
   const spread=(pts,w,sg)=>pts.forEach(p=>add(p.x,p.y,w/pts.length,sg));
   for(const s of model.states){const w=sim.attn[s]||0, pos=model.pos[s]; if(!pos||!w)continue;
     if(['T','CT','VT','LG','AN'].includes(s))spread(boxPts(pos.box,12),w,11);
-    else if(s==='CL'||s==='VL'){const proj=model.has.S&&info.type!=='pie';
+    else if(s==='CL'||s==='VL'){const proj=model.has.S&&info.type!=='pie'&&on(s==='CL'?'DV25':'SH25');
       spread(boxPts(pos.box,12),proj?w*.5:w,11);if(proj)add(pos.c.x,pos.c.y,w*.5,12)}
     else if(s==='G'){const pts=X.marks.length?X.marks.flatMap(m=>[m.c,m.top||m.c]):X.series.flatMap(q=>q.pts.map(p=>({x:p.x,y:p.y})));spread(pts.length?pts:[pos.c],w,24)}
     else{const b=pos.box,o=s==='S'?f.S:f.Cmp,big=Math.max(b.w,b.h)>60&&info.type!=='pie'&&!['line','area','sarea'].includes(info.type);
@@ -685,11 +730,11 @@ function render(info,X,f,model,sim){
   
   $('#steps').innerHTML=sim.rep.map((s,i)=>{const [phase,how,refs]=percept(s,info,f,X);
     const pr=(i===0?`probability of starting here ${pct(model.start[s]||0)}`:`probability of coming here from the previous step ${pct(sim.probs[i])}`)+(i>0?` · ${(sim.share[i]*100).toFixed(sim.share[i]<.1?1:0)}% of readers follow the same path this far`:'');
-    return `<li><div class="num">${i+1}</div><div><div class="what">${SL(s,info)} <span class="badge">${phase}</span></div><div class="how">${how}</div><div class="why">${pr} · evidence ${refTag(refs)}</div></div></li>`}).join('')
-    +`<li><div class="num" style="background:#64748b">■</div><div><div class="what">End</div><div class="how">Reading ends after ${sim.meanLen.toFixed(1)} steps on average${f.flat?' (adjusted to end sooner because the pattern is weak)':''}.</div><div class="why">The stopping rule is a model assumption <span class="tag t-asm">assumed</span>${f.flat?refTag('Q24'):''}</div></div></li>`;
+    return `<li><div class="num">${i+1}</div><div><div class="what">${SL(s,info)} ${on('L16')?`<span class="badge">${phase}</span>`:''}</div><div class="how">${how}</div><div class="why">${pr} · evidence ${refTag(refs)}</div></div></li>`}).join('')
+    +`<li><div class="num" style="background:#64748b">■</div><div><div class="what">End</div><div class="how">Reading ends after ${sim.meanLen.toFixed(1)} steps on average${(f.flat&&on('Q24'))?' (adjusted to end sooner because the pattern is weak)':''}.</div><div class="why">The stopping rule is a model assumption <span class="tag t-asm">assumed</span>${(f.flat&&on('Q24'))?refTag('Q24'):''}</div></div></li>`;
   
   const M=messages(info,f,X);
-  $('#msgs').innerHTML=M.out.map(m=>`<div class="msg"><b>${pct(m.p)}</b> ${esc(m.text)} <span class="badge">${m.lv}</span> ${refTag(m.ref)}</div>`).join('')
+  $('#msgs').innerHTML=M.out.map(m=>`<div class="msg"><b>${pct(m.p)}</b> ${esc(m.text)} ${on('LS22')||!/^L\d/.test(m.lv)?`<span class="badge">${m.lv}</span>`:''} ${refTag(m.ref)}</div>`).join('')
     +M.warn.map(w=>`<div class="msg warn"><b>Caution</b> ${esc(w[0])} ${refTag(w[1])}</div>`).join('')
     +'<p class="note">Percentages are relative weights among candidates for "the first message taken away". They are transferred from proportions in the literature or assumed; they are not measured on this chart.</p>';
   
@@ -708,7 +753,7 @@ function render(info,X,f,model,sim){
 let last=null;
 async function run(){
   $('#err').textContent='';
-  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');cv.width=cv.width;last=null};
+  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');cv.width=cv.width;last=null;CTX=null;GHOST=null;drawRack();$('#fdetail').innerHTML=''};
   let spec;try{spec=JSON.parse($('#spec').value)}catch(e){clear();$('#err').textContent='Could not parse the JSON: '+e.message;return}
   try{
     if(spec.vconcat||spec.hconcat||spec.concat||spec.repeat||spec.facet)throw new Error('Multi-view specifications (concat, repeat, facet) are not supported. Please enter the specification of a single chart.');
@@ -718,10 +763,7 @@ async function run(){
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const svg=$('#vis svg'); const X=extract(svg,$('#chartWrap'),info,vg);
     if(!X.marks.length&&!X.series.length)throw new Error('No marks were found. Supported marks: bar, line, area, point/circle/square, arc.');
-    const f=features(info,X);
-    const model=buildModel(info,X,f);
-    const sim=solve(model,f);
-    render(info,X,f,model,sim); last={info,X,f,model,sim};
+    CTX={info,X};GAME.q=null;GAME.res=null;recompute();
   }catch(e){clear();$('#err').textContent='Error: '+e.message;console.warn(e)}
 }
 
@@ -754,6 +796,82 @@ const EX=[
   encoding:{y:{field:'a',type:'ordinal',title:'Age group',sort:null},x:{field:'v',type:'quantitative',stack:'normalize',title:'Share'},color:{field:'m',type:'nominal',title:'Medium'}}}]
 ];
 EX.forEach(([n],i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('#ex').appendChild(o)});
+/* ================= filter rack ================= */
+const flipSet=id=>{const s=new Set(ON);s.has(id)?s.delete(id):s.add(id);return s};
+function calc(set,lite){const keep=ON;ON=set;try{const f=features(CTX.info,CTX.X),model=buildModel(CTX.info,CTX.X,f),sim=solve(model,f,lite),M=messages(CTX.info,f,CTX.X);return {f,model,sim,M}}finally{ON=keep}}
+function cmpRes(a,b){ // a = without the filter, b = with it
+  const S=Object.keys(ST).filter(s=>a.model.has[s]||b.model.has[s]);
+  const dl=(ga,gb)=>S.map(s=>{const x=ga[s]||0,y=gb[s]||0;return {s,a:x,b:y,d:y-x}}).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const dA=dl(a.sim.attn,b.sim.attn), dS=dl(a.model.start,b.model.start);
+  const pa=a.sim.rep.join(' → '), pb=b.sim.rep.join(' → ');
+  const sc=r=>r.model.pos.S?Math.round(r.model.pos.S.c.x)+','+Math.round(r.model.pos.S.c.y):'';
+  const m0=r=>r.M.out[0]?r.M.out[0].text:'', w=r=>r.M.warn.map(x=>x[0]);
+  const pm=r=>{const o={};r.M.out.forEach(m=>o[m.text]=m.p);return o}, A=pm(a), B=pm(b);
+  const dM=[...new Set([...Object.keys(A),...Object.keys(B)])].map(t=>({t,a:A[t]||0,b:B[t]||0,d:(B[t]||0)-(A[t]||0)})).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const half=l=>l.reduce((t,o)=>t+Math.abs(o.d),0)/2;
+  const mag=Math.max(half(dA),half(dS))+half(dM)/2;
+  const c={dA,dS,dM,pa,pb,path:pa!==pb,sal:sc(a)!==sc(b),m0a:m0(a),m0b:m0(b),wAdd:w(b).filter(x=>!w(a).includes(x)),mag};
+  c.msg=c.m0a!==c.m0b; c.any=mag>=.004||c.path||c.sal||c.msg||c.wAdd.length>0;
+  c.lvl=!c.any?0:(mag<.03&&!c.path?1:mag<.10?2:3);
+  return c;
+}
+function effects(){FX={};for(const id in FM){if(F_INFO.includes(id)){FX[id]={c:{any:false,lvl:0,mag:0},other:null};continue}
+  const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other}}}
+function recompute(){if(!CTX)return;const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
+  GHOST=null;if(SEL&&FX[SEL]&&FX[SEL].other&&FX[SEL].c.path&&!(GAME.on&&!(GAME.res&&GAME.res.id===SEL))){const o=FX[SEL].other;GHOST=o.sim.rep.map(s=>o.model.pos[s].c)}
+  render(CTX.info,CTX.X,r.f,r.model,r.sim);drawRack();showDetail()}
+function drawRack(){
+  const dots=l=>'<span class="fx">'+[1,2,3].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')+'</span>';
+  let h=`<div class="rackbar"><button class="ghost" data-act="all">${FT.all}</button><button class="ghost" data-act="none">${FT.none}</button><button class="ghost" data-act="dflt">${FT.dflt}</button><button class="ghost${GAME.on?' gon':''}" data-act="game">${GAME.on?FT.gameOn:FT.game}</button><span class="note">${FT.count} ${[...ON].length}/${Object.keys(FM).length}${GAME.on?` · <b>${FT.score} ${GAME.score}/${GAME.total}</b>`:''}</span></div>`;
+  if(GAME.on)h+=`<p class="note gnote">${FT.gameNote}</p>`;
+  for(const [g,gl] of FG){h+=`<div class="fgroup"><span class="fgl">${gl}</span>`;
+    for(const id in FM){if(FM[id][0]!==g)continue;const fx=FX[id],lvl=fx?fx.c.lvl:0;
+      h+=`<span class="chip${on(id)?' on':''}${SEL===id?' sel':''}${CTX&&!GAME.on&&lvl===0&&!F_INFO.includes(id)?' dim':''}" data-id="${id}"><button class="sw" data-sw="${id}" title="${on(id)?FT.take:FT.put}" aria-pressed="${on(id)}"><b></b></button><span class="cn"><b>${id}</b> ${FM[id][1]}</span>${CTX&&!GAME.on&&!F_INFO.includes(id)?dots(lvl):''}</span>`}
+    h+='</div>'}
+  $('#rack').innerHTML=h;
+  $('#rack').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
+    if(a==='all')ON=new Set(Object.keys(FM));else if(a==='none')ON=new Set();else if(a==='dflt')ON=new Set(F_DEFAULT);
+    else{GAME.on=!GAME.on;GAME.score=0;GAME.total=0;if(GAME.on)ON=new Set()}
+    GAME.q=null;GAME.res=null;if(CTX)recompute();else drawRack()});
+  $('#rack').querySelectorAll('.chip').forEach(c=>c.onclick=e=>{const id=c.dataset.id;const sw=e.target.closest('[data-sw]');
+    if(SEL!==id){GAME.q=null;if(GAME.res&&GAME.res.id!==id)GAME.res=null}SEL=id;
+    if(sw)toggle(id);else if(CTX)recompute();else{drawRack();showDetail()}});
+}
+function toggle(id){
+  if(GAME.on&&CTX&&!F_INFO.includes(id)){const o=FX[id].other,S=last.model.states.filter(s=>o.model.has[s]);
+    const d=S.map(s=>({s,d:(o.sim.attn[s]||0)-(last.sim.attn[s]||0)})), up=d.slice().sort((x,y)=>y.d-x.d)[0];
+    const correct=up&&up.d>=.01?up.s:'none';
+    const pick=d.slice().sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).map(x=>x.s).filter(s=>s!==correct).slice(0,3);
+    const opts=S.filter(s=>s===correct||pick.includes(s));
+    GAME.q={id,correct,opts,gain:up?up.d:0,put:!on(id)};GAME.res=null;drawRack();showDetail();return}
+  ON=flipSet(id);GAME.q=null;GAME.res=null;if(CTX)recompute();else{drawRack();showDetail()}
+}
+function answer(a){const q=GAME.q;GAME.total++;const ok=a===q.correct;if(ok)GAME.score++;GAME.res={id:q.id,ok,correct:q.correct,gain:q.gain};GAME.q=null;ON=flipSet(q.id);recompute()}
+function showDetail(){const box=$('#fdetail');if(!SEL){box.innerHTML='';return}
+  const id=SEL,R=REFS[id],fx=FX[id],c=fx&&fx.c,isOn=on(id),info=CTX&&CTX.info,lab=s=>SL(s,info);
+  let h=`<div class="fhead"><b>${id}</b> · ${FM[id][1]}${id==='UE23'?` <span class="badge">${FT.offDefault}</span>`:''}</div><div class="note">${esc(R.c)} — ${esc(R.v)}</div><p><b>${FT.finding}.</b> ${esc(R.f)}</p><p><b>${FT.impl}.</b> ${esc(R.i)}</p>`;
+  if(GAME.q&&GAME.q.id===id){const q=GAME.q;
+    h+=`<div class="fq"><b>「${id}」 ${q.put?FT.qPut:FT.qTake}</b><div class="qopts">${q.opts.map(s=>`<button class="ghost" data-ans="${s}">${lab(s)}</button>`).join('')}<button class="ghost" data-ans="none">${FT.optNone}</button></div></div>`;
+    box.innerHTML=h;box.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>answer(b.dataset.ans));return}
+  const reveal=!GAME.on||(GAME.res&&GAME.res.id===id);
+  if(GAME.res&&GAME.res.id===id){const r=GAME.res;h+=`<div class="fres ${r.ok?'ok':'no'}"><b>${r.ok?FT.right:FT.wrong}.</b> ${FT.ans}: ${r.correct==='none'?FT.optNone:lab(r.correct)+' (+'+(r.gain*100).toFixed(1)+FT.pp+')'}</div>`}
+  if(CTX&&c){
+    if(!reveal)h+=`<p class="note">${FT.gamePick}</p>`;
+    else if(F_INFO.includes(id))h+=`<div class="feff"><p>${FT.infoOnly}</p></div>`;
+    else{const L=[],p1=v=>(v*100).toFixed(v<.1?1:0)+'%',sg=d=>(d>=0?'+':'')+(d*100).toFixed(1)+FT.pp;
+      c.dS.filter(o=>Math.abs(o.d)>=.01).slice(0,3).forEach(o=>L.push(`<b>${FT.eStart}</b> · ${lab(o.s)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
+      c.dA.filter(o=>Math.abs(o.d)>=.01).slice(0,3).forEach(o=>L.push(`<b>${FT.eAttn}</b> · ${lab(o.s)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
+      if(c.path)L.push(`<b>${FT.ePath}</b> · ${FT.without}: ${c.pa}<br>${FT.with_}: ${c.pb}`);
+      if(c.sal)L.push(FT.eSal);
+      if(c.msg)L.push(`<b>${FT.eMsg}</b> · ${FT.without}: ${esc(c.m0a)}<br>${FT.with_}: ${esc(c.m0b)}`);
+      else c.dM.filter(o=>Math.abs(o.d)>=.02).slice(0,2).forEach(o=>L.push(`<b>${FT.eMsgP}</b> · ${esc(o.t.length>46?o.t.slice(0,46)+'…':o.t)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
+      c.wAdd.forEach(t=>L.push(`<b>${FT.eWarn}</b> · ${esc(t)}`));
+      if(!L.length&&c.any){const o=[...c.dA,...c.dS].sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))[0];if(o&&Math.abs(o.d)>=.0005)L.push(`<b>${c.dA.includes(o)?FT.eAttn:FT.eStart}</b> · ${lab(o.s)} ${(o.a*100).toFixed(1)}% → ${(o.b*100).toFixed(1)}% <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span> (${FT.tiny})`)}
+      h+=`<div class="feff"><p><b>${isOn?FT.isOn:FT.isOff}</b></p>${L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+(F_DISP.includes(id)?FT.dispOnly:FT.noEff)+'</p>'}${GHOST?`<p class="note">${isOn?FT.ghostOn:FT.ghostOff}</p>`:''}</div>`}
+  }
+  h+=`<button class="go" data-tg="1">${isOn?FT.take:FT.put}</button>`;
+  box.innerHTML=h;box.querySelector('[data-tg]').onclick=()=>toggle(id);
+}
 function loadEx(i){const s={$schema:'https://vega.github.io/schema/vega-lite/v5.json',...EX[i][1]};$('#spec').value=JSON.stringify(s,null,1)}
 $('#ex').onchange=e=>{loadEx(+e.target.value);run()};
 $('#run').onclick=run;
@@ -821,6 +939,8 @@ $('#lim').innerHTML=`
 <li><b>The model has not been validated.</b> Its predictions have never been compared with human gaze recordings. For research use, first measure the agreement of the representative path against public gaze data such as MASSVIS or your own recordings.</li>
 </ul>`;
 
+$('#how').insertAdjacentHTML('afterbegin',"<h2>Reading the model through filters</h2><p>Every paper behind this model is now a <b>filter</b>. In the filter rack on the Predict tab, plugging a paper in or out recomputes the prediction at once and shows what that paper changes on this chart (starting point, attention share, representative path, first message). With every filter pulled out you get an \"empty reader\" that wanders almost evenly between elements.</p><ul><li>When one transition probability or weight rests on several papers, it is applied in proportion to how many of them are plugged in; the rest stays at a neutral value (transition 0.11, start 0.1, message 0.3). This way of splitting is an assumption <span class=\"tag t-asm\">assumption</span>.</li><li>Transitions with no evidence tag and the stopping rule are model assumptions, so they always apply regardless of filters.</li><li><b>UE23 (top-left bias)</b> is an experimental filter that is pulled out by default. It comes from UIs and posters, and it is unknown whether it holds for a single chart. When plugged in, starting weights are multiplied by a factor (0.5–2×) that grows toward the top-left corner.</li><li>The <b>guessing game</b> asks \"which element gains the most attention share?\" before a filter goes in. The answer is what the model computes, not a measurement of people.</li></ul>");
+drawRack();
 loadEx(0); window.addEventListener('load',()=>run());
 </script>
 </body>

@@ -60,6 +60,32 @@ th{background:#f1f3f6;font-weight:600}
 .prose{max-width:900px}.prose p{margin:8px 0}.prose li{margin:4px 0}
 code{font:12px ui-monospace,Menlo,Consolas,monospace;background:#f1f3f6;padding:0 4px;border-radius:3px}
 details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px}
+.t-off{opacity:.38;text-decoration:line-through}
+.rackbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
+.rackbar .ghost{padding:4px 10px;font-size:12.5px}.rackbar .gon{background:var(--ink);color:#fff;border-color:var(--ink)}
+.gnote{background:#f5f8ff;border-left:3px solid var(--acc2);padding:6px 10px;margin:6px 0}
+.fgroup{display:flex;flex-wrap:wrap;gap:5px 6px;align-items:center;padding:6px 0;border-top:1px solid #eef0f3}
+.fgl{font-size:11.5px;color:var(--mute);width:100%;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px dashed #b6bfcc;border-radius:16px;padding:2px 9px 2px 3px;font-size:12px;cursor:pointer;background:#fff;color:#64748b;user-select:none}
+.chip.on{border:1px solid #f0b48f;background:var(--soft);color:var(--ink)}
+.chip.sel{outline:2px solid var(--acc2);outline-offset:1px}
+.chip.dim .cn{opacity:.55}
+.chip .cn b{font-weight:700;margin-right:2px}
+.sw{width:28px;height:16px;border-radius:8px;border:0;background:#cbd5e1;position:relative;cursor:pointer;padding:0;flex:none}
+.sw b{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff;transition:left .12s}
+.chip.on .sw{background:var(--acc)}.chip.on .sw b{left:14px}
+.fx{display:inline-flex;gap:2px}.fx i{width:5px;height:5px;border-radius:50%;background:#d5dbe3}.fx i.f{background:#7c3aed}
+#fdetail:not(:empty){margin-bottom:16px;border:1px solid #c9b8f5;border-radius:8px;padding:10px 14px;background:#fff;font-size:13px}
+#spec{height:150px}
+@media(min-width:901px){.leftcol{position:sticky;top:8px;max-height:calc(100vh - 16px);overflow:auto;padding-right:2px}}
+.leftcol .chip{font-size:11.5px}
+#fdetail p{margin:6px 0}.fhead{font-size:14px}
+.feff{border-left:3px solid #7c3aed;background:#f7f4ff;padding:6px 10px;margin:8px 0;border-radius:0 6px 6px 0}
+.feff ul{margin:4px 0;padding-left:18px}.feff li{margin:3px 0}
+.up{color:#15803d;font-weight:600}.dn{color:#b91c1c;font-weight:600}
+.fq{border-left:3px solid var(--acc2);background:#f5f8ff;padding:8px 10px;margin:8px 0;border-radius:0 6px 6px 0}
+.qopts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fres{padding:6px 10px;border-radius:6px;margin:8px 0}.fres.ok{background:#eaf7ee;color:#166534}.fres.no{background:#fef3c7;color:#92400e}
 </style>
 </head>
 <body>
@@ -76,7 +102,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
 <main>
 <section id="t-run" class="tab on">
  <div class="grid">
-  <div>
+  <div class="leftcol">
    <div class="card">
     <h2>1. Vega-Lite 명세</h2>
     <label>예시 차트 (10종)</label>
@@ -87,8 +113,10 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
     <div id="err"></div>
     <p class="note">설정할 값은 없습니다. 난수를 쓰지 않고 상태도의 확률을 그대로 계산하므로, 같은 명세는 언제나 같은 결과를 냅니다.</p>
    </div>
+   <div class="card"><h2>필터 랙 — 논문을 끼웠다 뺐다</h2><p class="note">필터 하나가 논문 한 편입니다. 이름을 누르면 그 논문이 이 차트의 예측을 어떻게 바꾸는지 보이고, 스위치를 누르면 실제로 끼우거나 뺍니다. 점(●)은 이 차트에서 그 필터의 효과 크기입니다.</p><div id="rack"></div></div>
   </div>
   <div>
+   <div id="fdetail"></div>
    <div class="card">
     <h2>2. 읽는 순서와 히트맵 <span id="typeBadge" class="badge"></span></h2>
     <div class="seg" id="viewSeg"><button data-view="both" class="on">둘 다</button><button data-view="path">순서</button><button data-view="heat">히트맵</button></div><br>
@@ -206,7 +234,7 @@ SH25:{c:'Shi et al., "Chartist: Task-driven Eye Movement Control for Chart Readi
  i:'"표식 → 범주 축 라벨 → 값 축 눈금"의 사슬과 재방문을 허용하는 구조(이미 본 상태도 낮은 확률로 다시 감).'},
 UE23:{c:'Jiang et al., "UEyes: Understanding Visual Saliency across User Interface Types"',v:'ACM CHI 2023',d:'10.1145/3544548.3581096',inV:1,
  f:'UI·포스터에서는 중앙이 아니라 좌상단 쪽에 응시가 몰림.',
- i:'위치 편향을 조사한 근거로만 수록. UI에 대한 결과이므로 모델에 적용하지 않음.'},
+ i:'기본으로는 적용하지 않음(위치 편향을 조사한 근거로 수록). 필터를 끼우면 시작점 가중치에 좌상단에 가까울수록 큰 배율(0.5~2배)을 곱함. UI에 대한 결과이므로 실험용.'},
 M17:{c:'Matzen et al., "Patterns of Attention: How Data Visualizations Are Read"',v:'HCI International 2017 (지정 학회 밖)',d:'',inV:0,
  f:'5초 자유 관람에서 처음 방문한 세 영역 안에 든 비율: 데이터 80.5%, 제목 67.5%, 데이터 라벨 50.8%, 범례 40.5%, y축 40.3%, x축 18.7%. 제목 응시는 0.75–1초에 정점, 약 1.5초에 데이터가 앞지름. 단어가 적힌 축은 56.4%, 숫자만 있는 축은 22.0%.',
  i:'시작점 가중치의 상대적 크기(제목·데이터 ≫ 범례·축)와, 단어 라벨 축(0.08)을 숫자 축(0.02)보다 크게 둔 근거. 지정 학회 밖 자료라 보조 근거로만 씀.'},
@@ -216,6 +244,16 @@ MF17:{c:'Michal & Franconeri, "Visual routines are associated with specific grap
 };
 
 /* ================= 상태와 전이 ================= */
+const FG=[["start", "어디서 시작하나"], ["move", "어디로 옮겨 가나"], ["sal", "무엇이 눈에 띄나"], ["msg", "어떤 메시지를 얻나"], ["per", "어떻게 지각하나"], ["info", "설계 근거 (계산에는 들어가지 않음)"]];
+const FM={"B16": ["start", "제목·글자에 먼저, 오래"], "SS26": ["start", "제목은 위치가 아니라 역할"], "M17": ["start", "처음 세 곳: 데이터와 제목"], "UE23": ["start", "좌상단 편향 (실험용)"], "Q24": ["move", "먼저 해독, 그다음 패턴"], "DV25": ["move", "강조 표식 → 그 축 라벨"], "SH25": ["move", "라벨 → 표식 → 값 읽기"], "Y23": ["move", "부호화 설명 → 값"], "L16": ["move", "초보자의 틀 만들기"], "ST23": ["move", "주석 글이 시선을 끈다"], "A22": ["sal", "강조색이 초점을 만든다"], "MF17": ["sal", "첫 시선은 가장 큰 막대"], "K21": ["sal", "선 차트의 두드러진 특징"], "J20": ["sal", "비교는 눈에 띄는 차이로"], "T14": ["sal", "이웃 막대 비교가 정확"], "BF24": ["msg", "묶음끼리 먼저 비교"], "X22": ["msg", "막대 배치가 비교를 바꾼다"], "F24": ["msg", "정렬·누적이 메시지를 바꾼다"], "KO19": ["msg", "제목이 기억을 차지한다"], "H14": ["msg", "상관은 강할수록 잘 보인다"], "LS22": ["msg", "메시지의 네 수준"], "X20": ["msg", "인과 착시 경고"], "C20": ["msg", "잘린 축 경고"], "HB10": ["per", "위치 > 길이 > 각도 > 면적"], "SK16": ["per", "파이는 각도로 읽지 않는다"], "VL17": ["info", "차트 10종의 선정 기준"], "M18": ["info", "자연 영상 saliency는 안 맞는다"], "BY17": ["info", "중요도와 순서는 다르다"]};
+const FT={"rackTitle": "필터 랙 — 논문을 끼웠다 뺐다", "rackNote": "필터 하나가 논문 한 편입니다. 이름을 누르면 그 논문이 이 차트의 예측을 어떻게 바꾸는지 보이고, 스위치를 누르면 실제로 끼우거나 뺍니다. 점(●)은 이 차트에서 그 필터의 효과 크기입니다.", "all": "모두 끼우기", "none": "모두 빼기", "dflt": "기본값", "game": "맞혀 보기 게임", "gameOn": "게임 끝내기", "count": "끼워진 필터", "score": "점수", "gameNote": "게임: 빈 독자(필터 없음)에서 시작합니다. 스위치를 누르면 끼우기 전에 효과를 먼저 묻습니다.", "finding": "논문의 발견", "impl": "모델에서 하는 일", "isOn": "지금 끼워져 있습니다. 이 필터 덕분에 이 차트에서 달라진 것:", "isOff": "지금 빠져 있습니다. 끼우면 이 차트에서 달라지는 것:", "put": "이 필터 끼우기", "take": "이 필터 빼기", "noEff": "이 차트에서는 이 필터가 바꾸는 것이 없습니다. 다른 종류의 차트나, 이 논문이 다루는 요소(강조색, 범례, 주석, 잘린 축 등)가 있는 차트에서 효과가 나타납니다.", "infoOnly": "이 논문은 모델의 설계를 정할 때의 근거입니다. 계산에는 들어가지 않으므로 끼우거나 빼도 예측은 그대로입니다.", "dispOnly": "수치는 그대로이고, 단계 설명의 문구나 표시(단계 구분, 메시지 수준, 정확도 설명)만 달라집니다.", "eStart": "시작점", "eAttn": "주의 몫", "ePath": "대표 경로", "eSal": "가장 눈에 띄는 표식이 다른 것으로 바뀝니다", "eMsg": "첫 메시지", "eMsgP": "메시지 가중치", "eWarn": "주의 메시지가 생깁니다", "without": "빼면", "with_": "끼우면", "ghostOn": "차트의 회색 점선은 이 필터를 뺐을 때의 경로입니다.", "ghostOff": "차트의 회색 점선은 이 필터를 끼웠을 때의 경로입니다.", "qPut": "필터를 끼우면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "qTake": "필터를 빼면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "optNone": "거의 달라지지 않는다", "right": "맞았습니다", "wrong": "아쉽습니다", "ans": "정답", "gamePick": "스위치를 눌러 필터를 끼워 보세요. 끼우기 전에 효과를 묻습니다.", "offDefault": "기본값은 꺼짐", "tiny": "아주 작은 변화", "pp": "%p"};
+const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
+let ON=new Set(F_DEFAULT);
+const on=id=>ON.has(id);
+const fr=ids=>{const a=(ids||'').split(' ').filter(Boolean);return a.length?a.filter(on).length/a.length:1};
+const mix=(v,n,ids)=>n+(v-n)*fr(ids);
+let CTX=null,SEL=null,GHOST=null,FX={},GAME={on:false,score:0,total:0,q:null,res:null};
+
 const ST={T:'제목',CL:'범주·시간 축 라벨',CT:'가로(독립) 축 제목',VL:'값 축 눈금',VT:'값 축 제목',LG:'범례',AN:'주석 텍스트',G:'전체 모양',S:'가장 눈에 띄는 표식',C:'비교 대상 표식'};
 function SL(s,info){const xy=info&&['scatter','bubble'].includes(info.type);
   if(s==='CL')return xy?'x축 눈금':info&&info.type==='hist'?'구간 축 눈금':info&&info.temporal?'시간 축 라벨':'범주 축 라벨';
@@ -363,15 +401,15 @@ function features(info,X){
   const f={flat:false,highlight:null}, M=X.marks, Sx=X.series, ty=info.type;
   const pad=(c,r=14)=>({x:c.x-r,y:c.y-r,w:2*r,h:2*r});
   // 강조 탐지: 조건부 색, 또는 채우기 색이 둘뿐이고 소수 쪽이 25% 이하
-  if(M.length>2&&!['stacked','grouped','sarea'].includes(ty)){
+  if(on('A22')&&M.length>2&&!['stacked','grouped','sarea'].includes(ty)){
     const cnt={};M.forEach(m=>cnt[m.fill]=(cnt[m.fill]||0)+1);const ks=Object.keys(cnt);
     if(ks.length===2){const minor=cnt[ks[0]]<cnt[ks[1]]?ks[0]:ks[1];if(cnt[minor]/M.length<=.25)f.highlight=M.filter(m=>m.fill===minor)}
   }
   if(['bar','hist'].includes(ty)&&M.length){
     const vs=M.map(m=>m.v), mx=M[vs.indexOf(Math.max(...vs))], mn=M[vs.indexOf(Math.min(...vs))];
-    const S=f.highlight?f.highlight[0]:mx, i=M.indexOf(S);
+    const rd=M.slice().sort((a,b)=>a.box.x-b.box.x||a.box.y-b.box.y)[0];f.byOrder=ty==='bar'&&!on('MF17')&&!f.highlight;const S=f.highlight?f.highlight[0]:(f.byOrder?rd:mx), i=M.indexOf(S);
     const nb=[M[i-1],M[i+1]].filter(Boolean).sort((a,b)=>Math.abs(b.v-S.v)-Math.abs(a.v-S.v))[0];
-    const Cc=(S===mx?mn:mx); const cmp=(nb&&Math.abs(nb.v-S.v)>=.5*Math.abs(Cc.v-S.v))?nb:Cc;
+    const Cc=(S===mx?mn:mx); const cmp=((on('J20')||on('T14'))&&nb&&Math.abs(nb.v-S.v)>=.5*Math.abs(Cc.v-S.v))?nb:Cc;
     const order=M.slice().sort((a,b)=>a.box.x-b.box.x||a.box.y-b.box.y).map(m=>m.v);
     const sorted=order.every((v,k)=>k===0||v<=order[k-1])||order.every((v,k)=>k===0||v>=order[k-1]);
     Object.assign(f,{mx,mn,S,Cmp:cmp,sorted,cv:sd(vs)/(mean(vs)||1),G:bbox(M.map(m=>m.c))});
@@ -411,7 +449,8 @@ function features(info,X){
     if((feat===first||feat===last)&&inner.length){ // 끝점이면 내부에서 가장 큰 변화 지점
       let bj=null;for(let k=1;k<P.length;k++){const d=Math.abs(P[k].v-P[k-1].v);if(!bj||d>bj.d)bj={d,p:P[k],up:P[k].v>P[k-1].v}}
       if(bj&&bj.d>1.2*s){feat=bj.p;kind=bj.up?'급등':'급락'}else kind=feat===pk?'최고점':'최저점'}
-    if(ty==='line'&&Sx.length>1){let cr=null;for(let a=0;a<Sx.length;a++)for(let b=a+1;b<Sx.length;b++){const A=Sx[a].pts,B=Sx[b].pts,n=Math.min(A.length,B.length);if(n<2)continue;
+    if(!on('K21')){feat=pk;kind='최고점'}
+    if(on('K21')&&ty==='line'&&Sx.length>1){let cr=null;for(let a=0;a<Sx.length;a++)for(let b=a+1;b<Sx.length;b++){const A=Sx[a].pts,B=Sx[b].pts,n=Math.min(A.length,B.length);if(n<2)continue;
         const s0=Math.sign(A[0].v-B[0].v),s1=Math.sign(A[n-1].v-B[n-1].v);if(s0&&s1&&s0!==s1){let k=1;while(k<n-1&&Math.sign(A[k].v-B[k].v)===s0)k++;
           const gap=Math.abs(A[n-1].v-B[n-1].v);if(!cr||gap>cr.gap)cr={gap,up:s1>0?Sx[a].name:Sx[b].name,dn:s1>0?Sx[b].name:Sx[a].name,p:{x:(A[k].x+A[k-1].x)/2,y:(A[k].y+B[k].y+A[k-1].y+B[k-1].y)/4,xv:A[k].xv,v:(A[k].v+B[k].v)/2}}}}
       if(cr){f.cross=cr;feat=cr.p;kind='교차'}}
@@ -459,33 +498,35 @@ function buildModel(info,X,f){
   if(has.C)pos.C={box:f.Cmp.box,c:cb(f.Cmp)};
   // 눈에 띄는 표식의 축 라벨 위치로 CL 좌표를 옮김 (DV25)
   if(has.S&&info.type!=='pie'){const sp=f.S.top||pos.S.c, sc=pos.S.c, cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-    if(pos.CL){const b=pos.CL.box;pos.CL.c=info.horiz?{x:b.x+b.w/2,y:cl(sc.y,b.y,b.y+b.h)}:{x:cl(sc.x,b.x,b.x+b.w),y:b.y+b.h/2}}
-    if(pos.VL){const b=pos.VL.box;pos.VL.c=info.horiz?{x:cl(sp.x,b.x,b.x+b.w),y:b.y+b.h/2}:{x:b.x+b.w/2,y:cl(sp.y,b.y,b.y+b.h)}}}
+    if(pos.CL&&on('DV25')){const b=pos.CL.box;pos.CL.c=info.horiz?{x:b.x+b.w/2,y:cl(sc.y,b.y,b.y+b.h)}:{x:cl(sc.x,b.x,b.x+b.w),y:b.y+b.h/2}}
+    if(pos.VL&&on('SH25')){const b=pos.VL.box;pos.VL.c=info.horiz?{x:cl(sp.x,b.x,b.x+b.w),y:b.y+b.h/2}:{x:b.x+b.w/2,y:cl(sp.y,b.y,b.y+b.h)}}}
   const states=Object.keys(ST).filter(k=>has[k]);
   // 시작점
-  const hl=!!f.highlight, shareS=has.S?(hl?.7:.45):0;
-  const sw={};
-  if(has.T)sw.T=START.T*(info.titleBottom?63/76:1);
-  if(has.G)sw.G=START.DATA*(1-shareS);
-  if(has.S)sw.S=START.DATA*shareS;
-  if(has.CL)sw.CL=A.CL.words?START.CLw:START.CLn;
-  if(has.VL)sw.VL=START.VL;
-  if(has.LG)sw.LG=START.LG;
+  const hl=!!f.highlight, shareS=has.S?(hl?mix(.7,.5,'A22 SS26'):.45):0, n0=.1;
+  const sw={}, DATA=mix(START.DATA,2*n0,'M17');
+  if(has.T)sw.T=mix(START.T,n0,'B16 SS26 M17')*(info.titleBottom&&on('B16')?63/76:1);
+  if(has.G)sw.G=DATA*(1-shareS);
+  if(has.S)sw.S=DATA*shareS;
+  if(has.CL)sw.CL=mix(A.CL.words?START.CLw:START.CLn,n0,'M17');
+  if(has.VL)sw.VL=mix(START.VL,n0,'M17');
+  if(has.LG)sw.LG=mix(START.LG,n0,'M17');
   if(has.AN)sw.AN=START.AN;
+  if(on('UE23')){let W0=1,H0=1;for(const k in pos){W0=Math.max(W0,pos[k].box.x+pos[k].box.w);H0=Math.max(H0,pos[k].box.y+pos[k].box.h)}
+    for(const k in sw){const c=pos[k].c;sw[k]*=.5+1.5*(1-Math.hypot(c.x,c.y)/Math.hypot(W0,H0))}}
   const tot=Object.values(sw).reduce((a,b)=>a+b,0); const start={};for(const k in sw)start[k]=sw[k]/tot;
   // 전이
   const mult={...MULT[info.type]||{}}; if(info.multi)Object.assign(mult,MULTI_LINE);
-  if(hl){for(const a of states)if(a!=='S')mult[a+'>S']=[(mult[a+'>S']||[1])[0]*1.5,'A22'];mult['S>CL']=[(mult['S>CL']||[1])[0]*1.4,'DV25']}
+  const hx=k=>hl?((k.slice(-2)==='>S'?1.5:1)*(k==='S>CL'&&on('DV25')?1.4:1)):1, em=k=>{const m=mult[k];return (m?1+(m[0]-1)*fr(m[1]):1)*hx(k)};
   const W={};
-  for(const a of states){W[a]={};for(const b in BASE[a]||{}){if(!has[b])continue;const m=mult[a+'>'+b];W[a][b]=BASE[a][b][0]*(m?m[0]:1)}
+  for(const a of states){W[a]={};for(const b in BASE[a]||{}){if(!has[b])continue;W[a][b]=mix(BASE[a][b][0],.11,BASE[a][b][2])*em(a+'>'+b)}
     // 배율만 있고 기본값이 없는 전이
-    for(const k in mult){const [x,y]=k.split('>');if(x===a&&has[y]&&!(y in W[a]))W[a][y]=.08*mult[k][0]}}
+    for(const k in mult){const [x,y]=k.split('>');if(x===a&&has[y]&&!(y in W[a])&&fr(mult[k][1])>0)W[a][y]=.08*em(k)}}
   return {states,start,W,pos,has,mult,hl};
 }
-function nextDist(model,cur,seen){const w={};let t=0;for(const b in model.W[cur]){let v=model.W[cur][b];if(seen[b])v*=(b==='LG'?.6:b==='T'?.15:.25);w[b]=v;t+=v}for(const b in w)w[b]/=t||1;return w}
-function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||seen.CT||seen.VT||seen.T;return Math.min(.9,.10*(k-2)+(seen.S&&dec?.22:0)+(flat?.15:0))}
+function nextDist(model,cur,seen){const w={};let t=0;for(const b in model.W[cur]){let v=model.W[cur][b];if(seen[b])v*=(b==='LG'&&on('B16')?.6:b==='T'?.15:.25);w[b]=v;t+=v}for(const b in w)w[b]/=t||1;return w}
+function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||seen.CT||seen.VT||seen.T;return Math.min(.9,.10*(k-2)+(seen.S&&dec?.22:0)+(flat&&on('Q24')?.15:0))}
 // 난수 없이 정확히 계산: (단계, 현재 상태, 지금까지 본 상태 집합)에 대한 확률을 차례로 전개
-function solve(model,f){
+function solve(model,f,lite){
   const S=model.states, bit={};S.forEach((s,i)=>bit[s]=1<<i);
   const seenOf=m=>{const o={};S.forEach(s=>{if(m&bit[s])o[s]=1});return o};
   const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;
@@ -503,23 +544,24 @@ function solve(model,f){
     share.push(share[k-1]*(1-pEnd(k,seenR,f.flat))*d[nx]);rep.push(nx);probs.push(d[nx]);seenR[nx]=1}
   // 확률이 큰 전체 경로 (확률 0.00005 미만의 가지는 버림)
   const paths=[];
-  for(const s in model.start)(function walk(path,seen,p){const k=path.length,cur=path[k-1],d=nextDist(model,cur,seen);
+  if(!lite)for(const s in model.start)(function walk(path,seen,p){const k=path.length,cur=path[k-1],d=nextDist(model,cur,seen);
     const stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
     if(p*stop>=5e-5)paths.push([path.join(' → '),p*stop]);
     if(stop<1)for(const b in d){const q=p*(1-stop)*d[b];if(q>=5e-5)walk(path.concat(b),{...seen,[b]:1},q)}
   })([s],{[s]:1},model.start[s]);
   paths.sort((a,b)=>b[1]-a[1]);
-  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
+  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
   return {visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
 }
 
 /* ================= 지각 내용과 메시지 ================= */
-const refTag=ids=>ids.split(' ').filter(Boolean).map(id=>`<span class="tag ${REFS[id]&&REFS[id].inV?'t-qual':'t-out'}" title="${esc(REFS[id]?REFS[id].c:id)}">${id}</span>`).join('');
+const refTag=ids=>ids.split(' ').filter(Boolean).map(id=>`<span class="tag ${REFS[id]&&REFS[id].inV?'t-qual':'t-out'}${on(id)?'':' t-off'}" title="${esc(REFS[id]?REFS[id].c:id)}">${id}</span>`).join('');
 function percept(state,info,f,X){
   const ty=info.type, q=Qj, S=f.S||{}, Cm=f.Cmp||{};
   const acc={bar:'막대 끝의 위치를 같은 축에서 읽으므로 비교가 정확한 편입니다',grouped:'막대 끝의 위치를 같은 축에서 읽으므로 비교가 정확한 편입니다',hist:'막대 높이로 빈도를 읽습니다',
     stacked:'맨 아래 층과 전체 높이는 기준선이 같아 읽기 쉽고, 위에 쌓인 조각은 길이로만 판단해야 해 덜 정확합니다',line:'점의 높이와 기울기를 함께 읽습니다',area:'윗선의 높이와 기울기, 채워진 면의 크기를 함께 읽습니다',
     sarea:'맨 윗선(합계)과 맨 아래 층은 읽기 쉽고, 가운데 층은 두께로만 판단해야 해 덜 정확합니다',scatter:'점의 두 축 위치를 읽습니다',bubble:'위치는 정확히, 원의 크기(면적)는 거칠게 판단합니다',pie:'조각의 면적과 호 길이로 몫을 어림합니다(각도는 가장 덜 쓰는 단서)',other:'표식의 위치와 크기를 읽습니다'}[ty];
+  const ACC=on('HB10')?' '+acc+'.':'';
   switch(state){
    case 'T':return ['틀 만들기',`제목 ${q(info.title,'을를')} 읽고 차트가 무엇에 관한 것인지 정합니다. 이후의 해석이 이 문구 쪽으로 기웁니다.`,'B16 SS26 KO19'];
    case 'G':{const g={bar:'막대들의 높낮이 윤곽을 한눈에 봅니다(평균 높이, 들쭉날쭉한 정도).',grouped:'막대 묶음들이 덩어리로 보입니다. 가까이 붙은 막대끼리 한 그룹으로 지각됩니다.',stacked:info.norm?'모든 막대의 길이가 같으므로, 색 띠의 경계가 막대마다 어떻게 달라지는지가 먼저 보입니다.':'쌓인 막대의 전체 높이 윤곽이 먼저 보입니다.',hist:'분포의 모양(어디가 높고 어느 쪽으로 꼬리가 긴지)이 먼저 보입니다.',
@@ -527,16 +569,17 @@ function percept(state,info,f,X){
       scatter:'점 구름의 모양(기울어진 방향, 퍼진 정도, 뭉친 곳)이 먼저 보입니다.',bubble:'점 구름의 모양과 유난히 큰 원이 함께 보입니다.',pie:'원이 몇 조각으로, 얼마나 고르게 나뉘었는지가 먼저 보입니다.',other:'표식 전체의 배치가 먼저 보입니다.'}[ty];
       return ['탐색',g,ty==='grouped'?'BF24 J20':ty==='pie'?'SK16':['scatter','bubble'].includes(ty)?'H14 Q24':ty==='stacked'?'X22 T14':'Q24 J20'];}
    case 'S':{let s;
-      if(f.highlight)s=`색으로 강조된 표식${S.label?' '+q(S.label,'이가'):'이'} 주변과 달라 눈에 띕니다. ${acc}.`;
-      else if(ty==='bar')s=`가장 큰 막대 ${q(S.label)}에 시선이 갑니다. ${acc}.`;
-      else if(ty==='hist')s=`가장 높은 구간 ${q(S.label)}에 시선이 갑니다. ${acc}.`;
-      else if(ty==='grouped')s=`가장 큰 막대(${q(S.label)}의 ${q(S.ser)})에 시선이 갑니다. ${acc}.`;
+      if(f.highlight)s=`색으로 강조된 표식${S.label?' '+q(S.label,'이가'):'이'} 주변과 달라 눈에 띕니다.${ACC}`;
+      else if(ty==='bar'&&f.byOrder)s=`맨 앞에 놓인 막대 ${q(S.label)}부터 봅니다.${ACC}`;
+      else if(ty==='bar')s=`가장 큰 막대 ${q(S.label)}에 시선이 갑니다.${ACC}`;
+      else if(ty==='hist')s=`가장 높은 구간 ${q(S.label)}에 시선이 갑니다.${ACC}`;
+      else if(ty==='grouped')s=`가장 큰 막대(${q(S.label)}의 ${q(S.ser)})에 시선이 갑니다.${ACC}`;
       else if(ty==='stacked'&&info.norm)s=`가장 긴 조각(${q(S.label)}의 ${q(S.ser)})에 시선이 갑니다. 막대 양 끝에 붙은 조각은 기준선이 같아 읽기 쉽고, 가운데 조각은 길이로만 판단해야 해 덜 정확합니다.`;
-      else if(ty==='stacked')s=`전체 높이가 가장 큰 막대 ${q(S.label)}에 시선이 갑니다. ${acc}.`;
-      else if(['line','area','sarea'].includes(ty))s=S.kind==='교차'?`두 선이 엇갈리는 ${q(S.label)} 부근에 시선이 갑니다. 순위가 뒤바뀌는 지점은 선 차트에서 가장 두드러진 특징입니다.`:`가장 두드러진 특징인 ${q(S.label)} 부근의 ${S.kind}에 시선이 갑니다. ${acc}.`;
-      else if(ty==='bubble')s=`가장 큰 원에 시선이 갑니다. ${acc}.`;
-      else if(ty==='scatter')s=(f.out?'무리에서 떨어진 점':'무리의 가장자리에 있는 점')+`에 시선이 갑니다. ${acc}.`;
-      else if(ty==='pie')s=`가장 큰 조각 ${q(S.label)}에 시선이 갑니다. ${acc}.`;
+      else if(ty==='stacked')s=`전체 높이가 가장 큰 막대 ${q(S.label)}에 시선이 갑니다.${ACC}`;
+      else if(['line','area','sarea'].includes(ty))s=S.kind==='교차'?`두 선이 엇갈리는 ${q(S.label)} 부근에 시선이 갑니다. 순위가 뒤바뀌는 지점은 선 차트에서 가장 두드러진 특징입니다.`:`가장 두드러진 특징인 ${q(S.label)} 부근의 ${S.kind}에 시선이 갑니다.${ACC}`;
+      else if(ty==='bubble')s=`가장 큰 원에 시선이 갑니다.${ACC}`;
+      else if(ty==='scatter')s=(f.out?'무리에서 떨어진 점':'무리의 가장자리에 있는 점')+`에 시선이 갑니다.${ACC}`;
+      else if(ty==='pie')s=`가장 큰 조각 ${q(S.label)}에 시선이 갑니다.${ACC}`;
       else s='가장 큰 표식에 시선이 갑니다.';
       return ['탐색',s,f.highlight?'A22 SS26':ty==='bar'?'MF17 HB10 Q24':ty==='pie'?'SK16 HB10':['line','area','sarea'].includes(ty)?'K21 HB10':ty==='stacked'?'T14 HB10':'Q24 HB10'];}
    case 'C':{let s;
@@ -559,15 +602,15 @@ function percept(state,info,f,X){
 }
 function messages(info,f,X){
   const ty=info.type, q=Qj, out=[], warn=[];
-  const add=(w,lv,text,ref)=>out.push({w,lv,text,ref});
+  const add=(w,lv,text,ref)=>out.push({w:mix(w,.3,ref),lv,text,ref});
   if(f.highlight&&f.S){const s=f.S;add(.5,'L2',`강조된 ${q(s.label||'표식')}${isFinite(s.v)&&ty!=='pie'?'(값 '+fmt(s.v)+')':ty==='pie'?'(약 '+pct(s.v)+')':''}에 관한 것이 이 차트의 요점이다.`,'A22')}
-  if(ty==='bar'){const k=f.mn.v>0?f.mx.v/f.mn.v:null, b=f.sorted?1.25:1;
+  if(ty==='bar'){const k=f.mn.v>0?f.mx.v/f.mn.v:null, b=f.sorted&&on('F24')?1.25:1;
     add(.44*b,'L2',`${q(f.mx.label,'이가')} 가장 크다(${fmt(f.mx.v)}). 가장 작은 것은 ${q(f.mn.label)}(${fmt(f.mn.v)})이다.`,f.sorted?'Q24 F24':'Q24');
     add(.39,'L2',k?`${q(f.mx.label,'은는')} ${q(f.mn.label)}의 약 ${fmt(k)}배다.`:`${q(f.mx.label,'은는')} ${q(f.mn.label)}보다 훨씬 크다.`,'Q24 T14');
     if(f.sorted)add(.16,'L3','막대가 값의 크기 순서로 놓여 있어 순위가 바로 읽힌다.','Q24 F24');
     else if(info.catType==='ordinal'||info.temporal)add(.16,'L3','순서대로 볼 때 값이 변하는 흐름이 있다.','Q24');
     else add(.16,'L3',f.cv<.15?'범주들 사이의 차이가 크지 않다.':'범주에 따라 값의 차이가 크다.','Q24');
-    warn.push(['두 범주의 차이를 원인과 결과로 읽기 쉽다. 막대 차트는 산점도보다 인과로 읽히는 정도가 높다.','X20'])}
+    if(on('X20'))warn.push(['두 범주의 차이를 원인과 결과로 읽기 쉽다. 막대 차트는 산점도보다 인과로 읽히는 정도가 높다.','X20'])}
   if(ty==='hist'){const dir=f.skew>.6?'오른쪽(큰 값 쪽)으로 꼬리가 길다':f.skew<-.6?'왼쪽(작은 값 쪽)으로 꼬리가 길다':'좌우가 대체로 비슷하다';
     add(.5,'L2',`값이 ${q(f.mx.label)} 구간에 가장 많이 몰려 있다(전체의 약 ${pct(f.modeShare)}).`,'Q24');add(.3,'L3',`분포는 ${dir}.`,'Q24 LS22');
     add(.2,'L2',`값의 범위는 ${fmt(Math.min(...X.marks.map(m=>m.lo)))}부터 ${fmt(Math.max(...X.marks.map(m=>m.hi)))}까지다.`,'Q24')}
@@ -595,7 +638,7 @@ function messages(info,f,X){
   if(['scatter','bubble'].includes(ty)){const ar=Math.abs(f.r), xn=info.e.x&&(info.e.x.title||info.e.x.field)||'x', yn=info.e.y&&(info.e.y.title||info.e.y.field)||'y';
     if(ty==='bubble'&&f.bigB)add(.4,'L2',`가장 큰 원이 눈에 띈다(${q(xn)} ${fmt(f.bigB.xv)}, ${q(yn)} ${fmt(f.bigB.v)}). 원 크기의 차이는 대략적으로만 판단된다.`,'HB10');
     add(.45,'L2',f.out?`다른 점들과 떨어진 점이 하나 있다(${q(xn)} ${fmt(f.out.xv)}, ${q(yn)} ${fmt(f.out.v)}).`:'개별 점 몇 개의 위치를 읽는다. 무리에서 크게 벗어난 점은 없다.','Q24');
-    if(ar>=.3)add(.35*(.5+ar),'L3',`${q(xn,'이가')} 클수록 ${q(yn,'이가')} ${f.r>0?'커지는':'작아지는'} 경향이 ${ar>.7?'뚜렷하다':'있다'}.`,'H14 Q24');
+    if(ar>=.3)add(on('H14')?.35*(.5+ar):.35,'L3',`${q(xn,'이가')} 클수록 ${q(yn,'이가')} ${f.r>0?'커지는':'작아지는'} 경향이 ${ar>.7?'뚜렷하다':'있다'}.`,'H14 Q24');
     else add(.12,'L3',`${q(xn,'과와')} ${q(yn)} 사이에 뚜렷한 관계가 보이지 않는다.`,'H14');
     if(f.sers.length>1)add(.16,'L3',`색으로 나뉜 ${f.sers.length}개 집단이 서로 다른 영역에 모여 있는지 본다.`,'Q24')}
   if(ty==='pie'){const o=f.o;
@@ -603,9 +646,9 @@ function messages(info,f,X){
     if(o[1])add(.25,'L2',`${q(o[0].label,'과와')} ${q(o[1].label,'을를')} 합치면 약 ${pct(o[0].v+o[1].v)}다.`,'SK16');
     if(f.small.length>1)add(.2,'L3',`작은 조각 ${f.small.length}개는 서로 크기를 구분하기 어렵다.`,'HB10 SK16')}
   if(ty==='other'&&f.S)add(.5,'L2','이 차트 종류는 일반 모델로만 처리했다. 가장 큰 표식이 먼저 눈에 띈다는 정도만 예측한다.','Q24');
-  if(info.trunc)warn.push(['값 축이 0에서 시작하지 않는다. 차이가 실제보다 크게 느껴진다.','C20']);
-  const tot=out.reduce((s,m)=>s+m.w,0)||1; out.forEach(m=>m.p=m.w/tot*(info.title?.67:1));
-  if(info.title)out.push({p:.33,lv:'제목',text:`제목 문구 ${q(info.title,'을를')} 그대로 주 메시지로 기억한다.`,ref:'KO19 B16'});
+  if(info.trunc&&on('C20'))warn.push(['값 축이 0에서 시작하지 않는다. 차이가 실제보다 크게 느껴진다.','C20']);
+  const tot=out.reduce((s,m)=>s+m.w,0)||1; out.forEach(m=>m.p=m.w/tot*(info.title&&on('KO19')?.67:1));
+  if(info.title&&on('KO19'))out.push({p:.33,lv:'제목',text:`제목 문구 ${q(info.title,'을를')} 그대로 주 메시지로 기억한다.`,ref:'KO19 B16'});
   out.sort((a,b)=>b.p-a.p);
   return {out,warn};
 }
@@ -618,6 +661,8 @@ function drawOverlay(model,sim,X){
   o.setAttribute('width',W);o.setAttribute('height',H);
   const defs=sv('defs',{},o);const mk=sv('marker',{id:'ah',viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:7,markerHeight:7,orient:'auto-start-reverse'},defs);sv('path',{d:'M0,0L10,5L0,10z',fill:'#c2410c'},mk);
   const pts=sim.rep.map(s=>model.pos[s]);
+  if(GHOST&&GHOST.length>1){sv('path',{d:GHOST.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(''),fill:'none',stroke:'#475569','stroke-width':2.5,'stroke-dasharray':'1 6','stroke-linecap':'round',opacity:.85},o);
+    GHOST.forEach((p,i)=>{sv('circle',{cx:p.x,cy:p.y,r:7.5,fill:'#fff',stroke:'#475569','stroke-width':1.5},o);sv('text',{x:p.x,y:p.y+3.4,'text-anchor':'middle','font-size':9.5,'font-weight':700,fill:'#475569','font-family':'sans-serif'},o,i+1)})}
   // 같은 좌표에 겹치는 번호를 살짝 벌림
   const cl=(v,a,b)=>Math.max(a,Math.min(b,v));
   const P=pts.map((p,i)=>{const st=sim.rep[i],b=p.box;let x=p.c.x,y=p.c.y;
@@ -641,7 +686,7 @@ function heatPoints(model,X,f,sim,info){
   const spread=(pts,w,sg)=>pts.forEach(p=>add(p.x,p.y,w/pts.length,sg));
   for(const s of model.states){const w=sim.attn[s]||0, pos=model.pos[s]; if(!pos||!w)continue;
     if(['T','CT','VT','LG','AN'].includes(s))spread(boxPts(pos.box,12),w,11);
-    else if(s==='CL'||s==='VL'){const proj=model.has.S&&info.type!=='pie';
+    else if(s==='CL'||s==='VL'){const proj=model.has.S&&info.type!=='pie'&&on(s==='CL'?'DV25':'SH25');
       spread(boxPts(pos.box,12),proj?w*.5:w,11);if(proj)add(pos.c.x,pos.c.y,w*.5,12)}
     else if(s==='G'){const pts=X.marks.length?X.marks.flatMap(m=>[m.c,m.top||m.c]):X.series.flatMap(q=>q.pts.map(p=>({x:p.x,y:p.y})));spread(pts.length?pts:[pos.c],w,24)}
     else{const b=pos.box,o=s==='S'?f.S:f.Cmp,big=Math.max(b.w,b.h)>60&&info.type!=='pie'&&!['line','area','sarea'].includes(info.type);
@@ -688,11 +733,11 @@ function render(info,X,f,model,sim){
   // 단계
   $('#steps').innerHTML=sim.rep.map((s,i)=>{const [phase,how,refs]=percept(s,info,f,X);
     const pr=(i===0?`시작점일 확률 ${pct(model.start[s]||0)}`:`앞 단계에서 여기로 올 확률 ${pct(sim.probs[i])}`)+(i>0?` · 독자의 ${(sim.share[i]*100).toFixed(sim.share[i]<.1?1:0)}%가 여기까지 같은 경로`:'');
-    return `<li><div class="num">${i+1}</div><div><div class="what">${SL(s,info)} <span class="badge">${phase}</span></div><div class="how">${how}</div><div class="why">${pr} · 근거 ${refTag(refs)}</div></div></li>`}).join('')
-    +`<li><div class="num" style="background:#64748b">■</div><div><div class="what">끝</div><div class="how">평균 ${sim.meanLen.toFixed(1)}단계에서 읽기를 마칩니다${f.flat?' (뚜렷한 패턴이 약해 빨리 끝나는 쪽으로 보정)':''}.</div><div class="why">종료 규칙은 모델의 가정입니다 <span class="tag t-asm">가정</span>${f.flat?refTag('Q24'):''}</div></div></li>`;
+    return `<li><div class="num">${i+1}</div><div><div class="what">${SL(s,info)} ${on('L16')?`<span class="badge">${phase}</span>`:''}</div><div class="how">${how}</div><div class="why">${pr} · 근거 ${refTag(refs)}</div></div></li>`}).join('')
+    +`<li><div class="num" style="background:#64748b">■</div><div><div class="what">끝</div><div class="how">평균 ${sim.meanLen.toFixed(1)}단계에서 읽기를 마칩니다${(f.flat&&on('Q24'))?' (뚜렷한 패턴이 약해 빨리 끝나는 쪽으로 보정)':''}.</div><div class="why">종료 규칙은 모델의 가정입니다 <span class="tag t-asm">가정</span>${(f.flat&&on('Q24'))?refTag('Q24'):''}</div></div></li>`;
   // 메시지
   const M=messages(info,f,X);
-  $('#msgs').innerHTML=M.out.map(m=>`<div class="msg"><b>${pct(m.p)}</b> ${esc(m.text)} <span class="badge">${m.lv}</span> ${refTag(m.ref)}</div>`).join('')
+  $('#msgs').innerHTML=M.out.map(m=>`<div class="msg"><b>${pct(m.p)}</b> ${esc(m.text)} ${on('LS22')||!/^L\d/.test(m.lv)?`<span class="badge">${m.lv}</span>`:''} ${refTag(m.ref)}</div>`).join('')
     +M.warn.map(w=>`<div class="msg warn"><b>주의</b> ${esc(w[0])} ${refTag(w[1])}</div>`).join('')
     +'<p class="note">백분율은 "첫 메시지로 가져갈" 후보들의 상대 가중치입니다. 문헌의 비율을 옮기거나 가정한 값이며, 이 차트에서 측정한 값이 아닙니다.</p>';
   // 시작점, 방문
@@ -711,7 +756,7 @@ function render(info,X,f,model,sim){
 let last=null;
 async function run(){
   $('#err').textContent='';
-  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');cv.width=cv.width;last=null};
+  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');cv.width=cv.width;last=null;CTX=null;GHOST=null;drawRack();$('#fdetail').innerHTML=''};
   let spec;try{spec=JSON.parse($('#spec').value)}catch(e){clear();$('#err').textContent='JSON을 읽을 수 없습니다: '+e.message;return}
   try{
     if(spec.vconcat||spec.hconcat||spec.concat||spec.repeat||spec.facet)throw new Error('여러 차트를 이어 붙인 명세(concat, repeat)는 지원하지 않습니다. 차트 하나의 명세를 넣어 주세요.');
@@ -721,10 +766,7 @@ async function run(){
     await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     const svg=$('#vis svg'); const X=extract(svg,$('#chartWrap'),info,vg);
     if(!X.marks.length&&!X.series.length)throw new Error('표식을 찾지 못했습니다. 지원하는 mark: bar, line, area, point/circle/square, arc.');
-    const f=features(info,X);
-    const model=buildModel(info,X,f);
-    const sim=solve(model,f);
-    render(info,X,f,model,sim); last={info,X,f,model,sim};
+    CTX={info,X};GAME.q=null;GAME.res=null;recompute();
   }catch(e){clear();$('#err').textContent='오류: '+e.message;console.warn(e)}
 }
 
@@ -757,6 +799,82 @@ const EX=[
   encoding:{y:{field:'a',type:'ordinal',title:'연령대',sort:null},x:{field:'v',type:'quantitative',stack:'normalize',title:'비율'},color:{field:'m',type:'nominal',title:'매체'}}}]
 ];
 EX.forEach(([n],i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('#ex').appendChild(o)});
+/* ================= filter rack ================= */
+const flipSet=id=>{const s=new Set(ON);s.has(id)?s.delete(id):s.add(id);return s};
+function calc(set,lite){const keep=ON;ON=set;try{const f=features(CTX.info,CTX.X),model=buildModel(CTX.info,CTX.X,f),sim=solve(model,f,lite),M=messages(CTX.info,f,CTX.X);return {f,model,sim,M}}finally{ON=keep}}
+function cmpRes(a,b){ // a = without the filter, b = with it
+  const S=Object.keys(ST).filter(s=>a.model.has[s]||b.model.has[s]);
+  const dl=(ga,gb)=>S.map(s=>{const x=ga[s]||0,y=gb[s]||0;return {s,a:x,b:y,d:y-x}}).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const dA=dl(a.sim.attn,b.sim.attn), dS=dl(a.model.start,b.model.start);
+  const pa=a.sim.rep.join(' → '), pb=b.sim.rep.join(' → ');
+  const sc=r=>r.model.pos.S?Math.round(r.model.pos.S.c.x)+','+Math.round(r.model.pos.S.c.y):'';
+  const m0=r=>r.M.out[0]?r.M.out[0].text:'', w=r=>r.M.warn.map(x=>x[0]);
+  const pm=r=>{const o={};r.M.out.forEach(m=>o[m.text]=m.p);return o}, A=pm(a), B=pm(b);
+  const dM=[...new Set([...Object.keys(A),...Object.keys(B)])].map(t=>({t,a:A[t]||0,b:B[t]||0,d:(B[t]||0)-(A[t]||0)})).sort((x,y)=>Math.abs(y.d)-Math.abs(x.d));
+  const half=l=>l.reduce((t,o)=>t+Math.abs(o.d),0)/2;
+  const mag=Math.max(half(dA),half(dS))+half(dM)/2;
+  const c={dA,dS,dM,pa,pb,path:pa!==pb,sal:sc(a)!==sc(b),m0a:m0(a),m0b:m0(b),wAdd:w(b).filter(x=>!w(a).includes(x)),mag};
+  c.msg=c.m0a!==c.m0b; c.any=mag>=.004||c.path||c.sal||c.msg||c.wAdd.length>0;
+  c.lvl=!c.any?0:(mag<.03&&!c.path?1:mag<.10?2:3);
+  return c;
+}
+function effects(){FX={};for(const id in FM){if(F_INFO.includes(id)){FX[id]={c:{any:false,lvl:0,mag:0},other:null};continue}
+  const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other}}}
+function recompute(){if(!CTX)return;const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
+  GHOST=null;if(SEL&&FX[SEL]&&FX[SEL].other&&FX[SEL].c.path&&!(GAME.on&&!(GAME.res&&GAME.res.id===SEL))){const o=FX[SEL].other;GHOST=o.sim.rep.map(s=>o.model.pos[s].c)}
+  render(CTX.info,CTX.X,r.f,r.model,r.sim);drawRack();showDetail()}
+function drawRack(){
+  const dots=l=>'<span class="fx">'+[1,2,3].map(k=>`<i class="${k<=l?'f':''}"></i>`).join('')+'</span>';
+  let h=`<div class="rackbar"><button class="ghost" data-act="all">${FT.all}</button><button class="ghost" data-act="none">${FT.none}</button><button class="ghost" data-act="dflt">${FT.dflt}</button><button class="ghost${GAME.on?' gon':''}" data-act="game">${GAME.on?FT.gameOn:FT.game}</button><span class="note">${FT.count} ${[...ON].length}/${Object.keys(FM).length}${GAME.on?` · <b>${FT.score} ${GAME.score}/${GAME.total}</b>`:''}</span></div>`;
+  if(GAME.on)h+=`<p class="note gnote">${FT.gameNote}</p>`;
+  for(const [g,gl] of FG){h+=`<div class="fgroup"><span class="fgl">${gl}</span>`;
+    for(const id in FM){if(FM[id][0]!==g)continue;const fx=FX[id],lvl=fx?fx.c.lvl:0;
+      h+=`<span class="chip${on(id)?' on':''}${SEL===id?' sel':''}${CTX&&!GAME.on&&lvl===0&&!F_INFO.includes(id)?' dim':''}" data-id="${id}"><button class="sw" data-sw="${id}" title="${on(id)?FT.take:FT.put}" aria-pressed="${on(id)}"><b></b></button><span class="cn"><b>${id}</b> ${FM[id][1]}</span>${CTX&&!GAME.on&&!F_INFO.includes(id)?dots(lvl):''}</span>`}
+    h+='</div>'}
+  $('#rack').innerHTML=h;
+  $('#rack').querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{const a=b.dataset.act;
+    if(a==='all')ON=new Set(Object.keys(FM));else if(a==='none')ON=new Set();else if(a==='dflt')ON=new Set(F_DEFAULT);
+    else{GAME.on=!GAME.on;GAME.score=0;GAME.total=0;if(GAME.on)ON=new Set()}
+    GAME.q=null;GAME.res=null;if(CTX)recompute();else drawRack()});
+  $('#rack').querySelectorAll('.chip').forEach(c=>c.onclick=e=>{const id=c.dataset.id;const sw=e.target.closest('[data-sw]');
+    if(SEL!==id){GAME.q=null;if(GAME.res&&GAME.res.id!==id)GAME.res=null}SEL=id;
+    if(sw)toggle(id);else if(CTX)recompute();else{drawRack();showDetail()}});
+}
+function toggle(id){
+  if(GAME.on&&CTX&&!F_INFO.includes(id)){const o=FX[id].other,S=last.model.states.filter(s=>o.model.has[s]);
+    const d=S.map(s=>({s,d:(o.sim.attn[s]||0)-(last.sim.attn[s]||0)})), up=d.slice().sort((x,y)=>y.d-x.d)[0];
+    const correct=up&&up.d>=.01?up.s:'none';
+    const pick=d.slice().sort((x,y)=>Math.abs(y.d)-Math.abs(x.d)).map(x=>x.s).filter(s=>s!==correct).slice(0,3);
+    const opts=S.filter(s=>s===correct||pick.includes(s));
+    GAME.q={id,correct,opts,gain:up?up.d:0,put:!on(id)};GAME.res=null;drawRack();showDetail();return}
+  ON=flipSet(id);GAME.q=null;GAME.res=null;if(CTX)recompute();else{drawRack();showDetail()}
+}
+function answer(a){const q=GAME.q;GAME.total++;const ok=a===q.correct;if(ok)GAME.score++;GAME.res={id:q.id,ok,correct:q.correct,gain:q.gain};GAME.q=null;ON=flipSet(q.id);recompute()}
+function showDetail(){const box=$('#fdetail');if(!SEL){box.innerHTML='';return}
+  const id=SEL,R=REFS[id],fx=FX[id],c=fx&&fx.c,isOn=on(id),info=CTX&&CTX.info,lab=s=>SL(s,info);
+  let h=`<div class="fhead"><b>${id}</b> · ${FM[id][1]}${id==='UE23'?` <span class="badge">${FT.offDefault}</span>`:''}</div><div class="note">${esc(R.c)} — ${esc(R.v)}</div><p><b>${FT.finding}.</b> ${esc(R.f)}</p><p><b>${FT.impl}.</b> ${esc(R.i)}</p>`;
+  if(GAME.q&&GAME.q.id===id){const q=GAME.q;
+    h+=`<div class="fq"><b>「${id}」 ${q.put?FT.qPut:FT.qTake}</b><div class="qopts">${q.opts.map(s=>`<button class="ghost" data-ans="${s}">${lab(s)}</button>`).join('')}<button class="ghost" data-ans="none">${FT.optNone}</button></div></div>`;
+    box.innerHTML=h;box.querySelectorAll('[data-ans]').forEach(b=>b.onclick=()=>answer(b.dataset.ans));return}
+  const reveal=!GAME.on||(GAME.res&&GAME.res.id===id);
+  if(GAME.res&&GAME.res.id===id){const r=GAME.res;h+=`<div class="fres ${r.ok?'ok':'no'}"><b>${r.ok?FT.right:FT.wrong}.</b> ${FT.ans}: ${r.correct==='none'?FT.optNone:lab(r.correct)+' (+'+(r.gain*100).toFixed(1)+FT.pp+')'}</div>`}
+  if(CTX&&c){
+    if(!reveal)h+=`<p class="note">${FT.gamePick}</p>`;
+    else if(F_INFO.includes(id))h+=`<div class="feff"><p>${FT.infoOnly}</p></div>`;
+    else{const L=[],p1=v=>(v*100).toFixed(v<.1?1:0)+'%',sg=d=>(d>=0?'+':'')+(d*100).toFixed(1)+FT.pp;
+      c.dS.filter(o=>Math.abs(o.d)>=.01).slice(0,3).forEach(o=>L.push(`<b>${FT.eStart}</b> · ${lab(o.s)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
+      c.dA.filter(o=>Math.abs(o.d)>=.01).slice(0,3).forEach(o=>L.push(`<b>${FT.eAttn}</b> · ${lab(o.s)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
+      if(c.path)L.push(`<b>${FT.ePath}</b> · ${FT.without}: ${c.pa}<br>${FT.with_}: ${c.pb}`);
+      if(c.sal)L.push(FT.eSal);
+      if(c.msg)L.push(`<b>${FT.eMsg}</b> · ${FT.without}: ${esc(c.m0a)}<br>${FT.with_}: ${esc(c.m0b)}`);
+      else c.dM.filter(o=>Math.abs(o.d)>=.02).slice(0,2).forEach(o=>L.push(`<b>${FT.eMsgP}</b> · ${esc(o.t.length>46?o.t.slice(0,46)+'…':o.t)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
+      c.wAdd.forEach(t=>L.push(`<b>${FT.eWarn}</b> · ${esc(t)}`));
+      if(!L.length&&c.any){const o=[...c.dA,...c.dS].sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))[0];if(o&&Math.abs(o.d)>=.0005)L.push(`<b>${c.dA.includes(o)?FT.eAttn:FT.eStart}</b> · ${lab(o.s)} ${(o.a*100).toFixed(1)}% → ${(o.b*100).toFixed(1)}% <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span> (${FT.tiny})`)}
+      h+=`<div class="feff"><p><b>${isOn?FT.isOn:FT.isOff}</b></p>${L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+(F_DISP.includes(id)?FT.dispOnly:FT.noEff)+'</p>'}${GHOST?`<p class="note">${isOn?FT.ghostOn:FT.ghostOff}</p>`:''}</div>`}
+  }
+  h+=`<button class="go" data-tg="1">${isOn?FT.take:FT.put}</button>`;
+  box.innerHTML=h;box.querySelector('[data-tg]').onclick=()=>toggle(id);
+}
 function loadEx(i){const s={$schema:'https://vega.github.io/schema/vega-lite/v5.json',...EX[i][1]};$('#spec').value=JSON.stringify(s,null,1)}
 $('#ex').onchange=e=>{loadEx(+e.target.value);run()};
 $('#run').onclick=run;
@@ -824,6 +942,8 @@ $('#lim').innerHTML=`
 <li><b>검증되지 않았습니다.</b> 이 모델의 예측을 사람의 시선 기록과 비교한 적이 없습니다. 연구에 쓰려면 MASSVIS 같은 공개 시선 데이터나 직접 수집한 기록으로 대표 경로의 일치도를 먼저 재야 합니다.</li>
 </ul>`;
 
+$('#how').insertAdjacentHTML('afterbegin',"<h2>필터로 보는 법</h2><p>이 모델에 들어간 근거 논문 하나하나를 <b>필터</b>로 만들었습니다. 예측 탭의 필터 랙에서 논문을 끼우거나 빼면 예측이 바로 다시 계산되고, 그 논문이 이 차트에서 무엇을 바꾸는지(시작점, 주의 몫, 대표 경로, 첫 메시지)가 표시됩니다. 필터를 모두 빼면 요소를 거의 고르게 떠도는 \"빈 독자\"가 됩니다.</p><ul><li>전이 확률이나 가중치 하나가 여러 논문에 기대고 있으면, 끼워진 논문의 비율만큼만 그 값을 반영하고 나머지는 중립값(전이 0.11, 시작점 0.1, 메시지 0.3)으로 둡니다. 이 나누는 방식은 가정입니다 <span class=\"tag t-asm\">가정</span>.</li><li>근거 표시가 없는 전이와 종료 규칙은 모델의 가정이므로 필터와 무관하게 항상 적용됩니다.</li><li><b>UE23(좌상단 편향)</b>은 기본으로 빠져 있는 실험용 필터입니다. UI·포스터에서 나온 결과라 차트 한 장에 맞는지 알 수 없습니다. 끼우면 시작점 가중치에 좌상단에 가까울수록 큰 배율(0.5~2배)을 곱합니다.</li><li><b>맞혀 보기 게임</b>은 필터를 끼우기 전에 \"어느 요소의 주의 몫이 가장 늘어날까\"를 먼저 묻습니다. 정답은 모델의 계산 결과이지 사람을 측정한 값이 아닙니다.</li></ul>");
+drawRack();
 loadEx(0); window.addEventListener('load',()=>run());
 </script>
 </body>
