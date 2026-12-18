@@ -119,7 +119,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
    <div id="fdetail"></div>
    <div class="card">
     <h2>2. 읽는 순서와 히트맵 <span id="typeBadge" class="badge"></span></h2>
-    <div class="seg" id="viewSeg"><button data-view="both" class="on">둘 다</button><button data-view="path">순서</button><button data-view="heat">히트맵</button></div><br>
+    <div class="seg" id="viewSeg"><button data-view="both" class="on">둘 다</button><button data-view="path">순서</button><button data-view="heat">히트맵</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <span class="note" id="animLbl"></span><br>
     <div id="chartWrap"><div id="vis"></div><canvas id="heat"></canvas><svg id="overlay"></svg></div>
     <p class="note">히트맵은 요소별 주의 몫을 그 요소의 영역에 퍼뜨린 예측입니다 <span class="ramp"></span> 왼쪽이 적게, 오른쪽이 많이 보는 곳입니다. 화소 단위의 saliency 모델이 아닙니다.</p>
     <p class="note">번호와 화살표는 단계마다 확률이 가장 큰 다음 요소를 이은 대표 경로입니다. 점선 상자는 그 단계에서 보는 요소의 영역입니다.</p>
@@ -246,7 +246,7 @@ MF17:{c:'Michal & Franconeri, "Visual routines are associated with specific grap
 /* ================= 상태와 전이 ================= */
 const FG=[["start", "어디서 시작하나"], ["move", "어디로 옮겨 가나"], ["sal", "무엇이 눈에 띄나"], ["msg", "어떤 메시지를 얻나"], ["per", "어떻게 지각하나"], ["info", "설계 근거 (계산에는 들어가지 않음)"]];
 const FM={"B16": ["start", "제목·글자에 먼저, 오래"], "SS26": ["start", "제목은 위치가 아니라 역할"], "M17": ["start", "처음 세 곳: 데이터와 제목"], "UE23": ["start", "좌상단 편향 (실험용)"], "Q24": ["move", "먼저 해독, 그다음 패턴"], "DV25": ["move", "강조 표식 → 그 축 라벨"], "SH25": ["move", "라벨 → 표식 → 값 읽기"], "Y23": ["move", "부호화 설명 → 값"], "L16": ["move", "초보자의 틀 만들기"], "ST23": ["move", "주석 글이 시선을 끈다"], "A22": ["sal", "강조색이 초점을 만든다"], "MF17": ["sal", "첫 시선은 가장 큰 막대"], "K21": ["sal", "선 차트의 두드러진 특징"], "J20": ["sal", "비교는 눈에 띄는 차이로"], "T14": ["sal", "이웃 막대 비교가 정확"], "BF24": ["msg", "묶음끼리 먼저 비교"], "X22": ["msg", "막대 배치가 비교를 바꾼다"], "F24": ["msg", "정렬·누적이 메시지를 바꾼다"], "KO19": ["msg", "제목이 기억을 차지한다"], "H14": ["msg", "상관은 강할수록 잘 보인다"], "LS22": ["msg", "메시지의 네 수준"], "X20": ["msg", "인과 착시 경고"], "C20": ["msg", "잘린 축 경고"], "HB10": ["per", "위치 > 길이 > 각도 > 면적"], "SK16": ["per", "파이는 각도로 읽지 않는다"], "VL17": ["info", "차트 10종의 선정 기준"], "M18": ["info", "자연 영상 saliency는 안 맞는다"], "BY17": ["info", "중요도와 순서는 다르다"]};
-const FT={"rackTitle": "필터 랙 — 논문을 끼웠다 뺐다", "rackNote": "필터 하나가 논문 한 편입니다. 이름을 누르면 그 논문이 이 차트의 예측을 어떻게 바꾸는지 보이고, 스위치를 누르면 실제로 끼우거나 뺍니다. 점(●)은 이 차트에서 그 필터의 효과 크기입니다.", "all": "모두 끼우기", "none": "모두 빼기", "dflt": "기본값", "game": "맞혀 보기 게임", "gameOn": "게임 끝내기", "count": "끼워진 필터", "score": "점수", "gameNote": "게임: 빈 독자(필터 없음)에서 시작합니다. 스위치를 누르면 끼우기 전에 효과를 먼저 묻습니다.", "finding": "논문의 발견", "impl": "모델에서 하는 일", "isOn": "지금 끼워져 있습니다. 이 필터 덕분에 이 차트에서 달라진 것:", "isOff": "지금 빠져 있습니다. 끼우면 이 차트에서 달라지는 것:", "put": "이 필터 끼우기", "take": "이 필터 빼기", "noEff": "이 차트에서는 이 필터가 바꾸는 것이 없습니다. 다른 종류의 차트나, 이 논문이 다루는 요소(강조색, 범례, 주석, 잘린 축 등)가 있는 차트에서 효과가 나타납니다.", "infoOnly": "이 논문은 모델의 설계를 정할 때의 근거입니다. 계산에는 들어가지 않으므로 끼우거나 빼도 예측은 그대로입니다.", "dispOnly": "수치는 그대로이고, 단계 설명의 문구나 표시(단계 구분, 메시지 수준, 정확도 설명)만 달라집니다.", "eStart": "시작점", "eAttn": "주의 몫", "ePath": "대표 경로", "eSal": "가장 눈에 띄는 표식이 다른 것으로 바뀝니다", "eMsg": "첫 메시지", "eMsgP": "메시지 가중치", "eWarn": "주의 메시지가 생깁니다", "without": "빼면", "with_": "끼우면", "ghostOn": "차트의 회색 점선은 이 필터를 뺐을 때의 경로입니다.", "ghostOff": "차트의 회색 점선은 이 필터를 끼웠을 때의 경로입니다.", "qPut": "필터를 끼우면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "qTake": "필터를 빼면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "optNone": "거의 달라지지 않는다", "right": "맞았습니다", "wrong": "아쉽습니다", "ans": "정답", "gamePick": "스위치를 눌러 필터를 끼워 보세요. 끼우기 전에 효과를 묻습니다.", "offDefault": "기본값은 꺼짐", "tiny": "아주 작은 변화", "pp": "%p"};
+const FT={"rackTitle": "필터 랙 — 논문을 끼웠다 뺐다", "rackNote": "필터 하나가 논문 한 편입니다. 이름을 누르면 그 논문이 이 차트의 예측을 어떻게 바꾸는지 보이고, 스위치를 누르면 실제로 끼우거나 뺍니다. 점(●)은 이 차트에서 그 필터의 효과 크기입니다.", "all": "모두 끼우기", "none": "모두 빼기", "dflt": "기본값", "game": "맞혀 보기 게임", "gameOn": "게임 끝내기", "count": "끼워진 필터", "score": "점수", "gameNote": "게임: 빈 독자(필터 없음)에서 시작합니다. 스위치를 누르면 끼우기 전에 효과를 먼저 묻습니다.", "finding": "논문의 발견", "impl": "모델에서 하는 일", "isOn": "지금 끼워져 있습니다. 이 필터 덕분에 이 차트에서 달라진 것:", "isOff": "지금 빠져 있습니다. 끼우면 이 차트에서 달라지는 것:", "put": "이 필터 끼우기", "take": "이 필터 빼기", "noEff": "이 차트에서는 이 필터가 바꾸는 것이 없습니다. 다른 종류의 차트나, 이 논문이 다루는 요소(강조색, 범례, 주석, 잘린 축 등)가 있는 차트에서 효과가 나타납니다.", "infoOnly": "이 논문은 모델의 설계를 정할 때의 근거입니다. 계산에는 들어가지 않으므로 끼우거나 빼도 예측은 그대로입니다.", "dispOnly": "수치는 그대로이고, 단계 설명의 문구나 표시(단계 구분, 메시지 수준, 정확도 설명)만 달라집니다.", "eStart": "시작점", "eAttn": "주의 몫", "ePath": "대표 경로", "eSal": "가장 눈에 띄는 표식이 다른 것으로 바뀝니다", "eMsg": "첫 메시지", "eMsgP": "메시지 가중치", "eWarn": "주의 메시지가 생깁니다", "without": "빼면", "with_": "끼우면", "ghostOn": "차트의 회색 점선은 이 필터를 뺐을 때의 경로입니다.", "ghostOff": "차트의 회색 점선은 이 필터를 끼웠을 때의 경로입니다.", "qPut": "필터를 끼우면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "qTake": "필터를 빼면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "optNone": "거의 달라지지 않는다", "right": "맞았습니다", "wrong": "아쉽습니다", "ans": "정답", "gamePick": "스위치를 눌러 필터를 끼워 보세요. 끼우기 전에 효과를 묻습니다.", "offDefault": "기본값은 꺼짐", "play": "▶ 애니메이션으로 보기", "stop": "■ 멈추기", "step": "단계", "animEnd": "읽기를 마침", "tiny": "아주 작은 변화", "pp": "%p"};
 const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
 let ON=new Set(F_DEFAULT);
 const on=id=>ON.has(id);
@@ -529,10 +529,10 @@ function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||
 function solve(model,f,lite){
   const S=model.states, bit={};S.forEach((s,i)=>bit[s]=1<<i);
   const seenOf=m=>{const o={};S.forEach(s=>{if(m&bit[s])o[s]=1});return o};
-  const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;
+  const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;const stepDist=[];
   let layer=new Map();for(const s in model.start)layer.set(s+'|'+bit[s],model.start[s]);
   for(let k=1;k<=10&&layer.size;k++){const next=new Map();
-    for(const [key,p] of layer){const [cur,ms]=key.split('|'),m=+ms,seen=seenOf(m);ev[cur]+=p;
+    for(const [key,p] of layer){const [cur,ms]=key.split('|'),m=+ms,seen=seenOf(m);ev[cur]+=p;const sdk=stepDist[k-1]||(stepDist[k-1]={});sdk[cur]=(sdk[cur]||0)+p;
       const d=nextDist(model,cur,seen), stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
       if(stop>0){meanLen+=k*p*stop;for(const s in seen)visit[s]+=p*stop}
       if(stop<1)for(const b in d){const kk=b+'|'+(m|bit[b]);next.set(kk,(next.get(kk)||0)+p*(1-stop)*d[b])}}
@@ -551,7 +551,7 @@ function solve(model,f,lite){
   })([s],{[s]:1},model.start[s]);
   paths.sort((a,b)=>b[1]-a[1]);
   const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
-  return {visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
+  return {stepDist,visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
 }
 
 /* ================= 지각 내용과 메시지 ================= */
@@ -696,18 +696,18 @@ function heatPoints(model,X,f,sim,info){
   }
   return P;
 }
-function drawHeat(model,sim,X,f,info){
+function drawHeat(model,sim,X,f,info,AO,MX0){
   const cv=$('#heat'),wrap=$('#chartWrap'),W=wrap.scrollWidth,H=wrap.scrollHeight,sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc);
   cv.width=w;cv.height=h;cv.style.width=W+'px';cv.style.height=H+'px';
   const g=new Float32Array(w*h);
-  for(const p of heatPoints(model,X,f,sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
+  for(const p of heatPoints(model,X,f,AO?{attn:AO}:sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
     for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(h-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(w-1,Math.ceil(cx+r));x++){
       const d=((x-cx)**2+(y-cy)**2)/(2*sg*sg);if(d<4.5)g[y*w+x]+=k*Math.exp(-d)}}
-  let mx=0;for(let i=0;i<g.length;i++)if(g[i]>mx)mx=g[i];
+  let mx=0;for(let i=0;i<g.length;i++)if(g[i]>mx)mx=g[i];if(MX0)mx=MX0;
   const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h),st=[[56,189,248],[139,92,246],[225,29,72]];
   for(let i=0;i<g.length;i++){const t0=Math.pow(g[i]/(mx||1),.45);if(t0<.2)continue;const t=(t0-.2)/.8,u=Math.min(1,t)*2,a=u<1?0:1,b=u<1?u:u-1,c0=st[a],c1=st[a+1]||st[2];
     im.data[i*4]=c0[0]+(c1[0]-c0[0])*b;im.data[i*4+1]=c0[1]+(c1[1]-c0[1])*b;im.data[i*4+2]=c0[2]+(c1[2]-c0[2])*b;im.data[i*4+3]=255*Math.min(.8,.16+.66*t)}
-  ctx.putImageData(im,0,0);
+  ctx.putImageData(im,0,0);return mx;
 }
 let VIEW='both';
 function applyView(){$('#heat').style.display=VIEW==='path'?'none':'';$('#overlay').style.display=VIEW==='heat'?'none':'';document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===VIEW))}
@@ -757,7 +757,7 @@ function render(info,X,f,model,sim){
 let last=null;
 async function run(){
   $('#err').textContent='';
-  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');cv.width=cv.width;last=null;CTX=null;GHOST=null;drawRack();$('#fdetail').innerHTML=''};
+  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');killAnim();cv.width=cv.width;last=null;CTX=null;GHOST=null;drawRack();$('#fdetail').innerHTML=''};
   let spec;try{spec=JSON.parse($('#spec').value)}catch(e){clear();$('#err').textContent='JSON을 읽을 수 없습니다: '+e.message;return}
   try{
     if(spec.vconcat||spec.hconcat||spec.concat||spec.repeat||spec.facet)throw new Error('여러 차트를 이어 붙인 명세(concat, repeat)는 지원하지 않습니다. 차트 하나의 명세를 넣어 주세요.');
@@ -821,7 +821,7 @@ function cmpRes(a,b){ // a = without the filter, b = with it
 }
 function effects(){FX={};for(const id in FM){if(F_INFO.includes(id)){FX[id]={c:{any:false,lvl:0,mag:0},other:null};continue}
   const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other}}}
-function recompute(){if(!CTX)return;const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
+function recompute(){if(!CTX)return;killAnim();const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
   GHOST=null;if(SEL&&FX[SEL]&&FX[SEL].other&&FX[SEL].c.path&&!(GAME.on&&!(GAME.res&&GAME.res.id===SEL))){const o=FX[SEL].other;GHOST=o.sim.rep.map(s=>o.model.pos[s].c)}
   render(CTX.info,CTX.X,r.f,r.model,r.sim);drawRack();showDetail()}
 function drawRack(){
@@ -876,6 +876,28 @@ function showDetail(){const box=$('#fdetail');if(!SEL){box.innerHTML='';return}
   h+=`<button class="go" data-tg="1">${isOn?FT.take:FT.put}</button>`;
   box.innerHTML=h;box.querySelector('[data-tg]').onclick=()=>toggle(id);
 }
+/* ================= animation ================= */
+let ANIM=null;
+function killAnim(){if(ANIM){cancelAnimationFrame(ANIM.raf);ANIM=null}$('#animBtn').textContent=FT.play;$('#animLbl').textContent=''}
+function stopAnim(){killAnim();if(last){drawOverlay(last.model,last.sim,last.X);drawHeat(last.model,last.sim,last.X,last.f,last.info);applyView()}}
+function playAnim(){if(ANIM){stopAnim();return}if(!last)return;
+  const {model,sim,X,f,info}=last,SD=sim.stepDist,n=SD.length,dw=s=>on('B16')&&DWELL[s]||1;
+  let tot=0;SD.forEach(d=>{for(const s in d)tot+=d[s]*dw(s)});
+  const MX=drawHeat(model,sim,X,f,info),o=$('#overlay');o.innerHTML='';$('#heat').style.display='';o.style.display='';
+  const trail=sv('path',{d:'',fill:'none',stroke:'#c2410c','stroke-width':2.5,'stroke-linejoin':'round',opacity:.55},o);
+  const halo=sv('circle',{r:17,fill:'#c2410c',opacity:.22},o),dot=sv('circle',{r:8,fill:'#c2410c',stroke:'#fff','stroke-width':2.5},o);
+  const P=sim.rep.map(s=>model.pos[s].c),DUR=1100,t0=performance.now();
+  $('#animBtn').textContent=FT.stop;ANIM={raf:0};
+  const frame=now=>{if(!ANIM)return;const t=Math.max(0,(now-t0)/DUR);if(t>=n){stopAnim();return}
+    const k=Math.floor(t),u=t-k,w={};
+    SD.forEach((d,i)=>{const m=i<k?1:i===k?u:0;if(m)for(const s in d)w[s]=(w[s]||0)+d[s]*dw(s)*m/tot});
+    drawHeat(model,sim,X,f,info,w,MX);
+    const i=Math.min(P.length-1,k),a=P[i],b=P[Math.min(P.length-1,i+1)],m=Math.max(0,(u-.6)/.4),e=m*m*(3-2*m),x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e;
+    trail.setAttribute('d',P.slice(0,i+1).map((p,j)=>(j?'L':'M')+p.x+','+p.y).join('')+'L'+x+','+y);
+    [dot,halo].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});halo.setAttribute('r',14+5*Math.sin(now/160));
+    $('#animLbl').textContent=FT.step+' '+(k+1)+' / '+n+' · '+(k<P.length?SL(sim.rep[k],info):FT.animEnd);
+    ANIM.raf=requestAnimationFrame(frame)};
+  ANIM.raf=requestAnimationFrame(frame)}
 function loadEx(i){const s={$schema:'https://vega.github.io/schema/vega-lite/v5.json',...EX[i][1]};$('#spec').value=JSON.stringify(s,null,1)}
 $('#ex').onchange=e=>{loadEx(+e.target.value);run()};
 $('#run').onclick=run;
@@ -944,7 +966,7 @@ $('#lim').innerHTML=`
 </ul>`;
 
 $('#how').insertAdjacentHTML('afterbegin',"<h2>필터로 보는 법</h2><p>이 모델에 들어간 근거 논문 하나하나를 <b>필터</b>로 만들었습니다. 예측 탭의 필터 랙에서 논문을 끼우거나 빼면 예측이 바로 다시 계산되고, 그 논문이 이 차트에서 무엇을 바꾸는지(시작점, 주의 몫, 대표 경로, 첫 메시지)가 표시됩니다. 필터를 모두 빼면 요소를 거의 고르게 떠도는 \"빈 독자\"가 됩니다.</p><ul><li>전이 확률이나 가중치 하나가 여러 논문에 기대고 있으면, 끼워진 논문의 비율만큼만 그 값을 반영하고 나머지는 중립값(전이 0.11, 시작점 0.1, 메시지 0.3)으로 둡니다. 이 나누는 방식은 가정입니다 <span class=\"tag t-asm\">가정</span>.</li><li>근거 표시가 없는 전이와 종료 규칙은 모델의 가정이므로 필터와 무관하게 항상 적용됩니다.</li><li><b>UE23(좌상단 편향)</b>은 기본으로 빠져 있는 실험용 필터입니다. UI·포스터에서 나온 결과라 차트 한 장에 맞는지 알 수 없습니다. 끼우면 시작점 가중치에 좌상단에 가까울수록 큰 배율(0.5~2배)을 곱합니다.</li><li><b>맞혀 보기 게임</b>은 필터를 끼우기 전에 \"어느 요소의 주의 몫이 가장 늘어날까\"를 먼저 묻습니다. 정답은 모델의 계산 결과이지 사람을 측정한 값이 아닙니다.</li></ul>");
-drawRack();
+drawRack();$('#animBtn').textContent=FT.play;$('#animBtn').onclick=playAnim;
 loadEx(0); window.addEventListener('load',()=>run());
 </script>
 </body>

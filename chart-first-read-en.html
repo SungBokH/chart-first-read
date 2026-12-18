@@ -119,7 +119,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
    <div id="fdetail"></div>
    <div class="card">
     <h2>2. Reading order and heatmap <span id="typeBadge" class="badge"></span></h2>
-    <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div><br>
+    <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <span class="note" id="animLbl"></span><br>
     <div id="chartWrap"><div id="vis"></div><canvas id="heat"></canvas><svg id="overlay"></svg></div>
     <p class="note">The heatmap is a prediction that spreads each element's share of attention over that element's area <span class="ramp"></span> left = looked at less, right = looked at more. It is not a pixel-level saliency model.</p>
     <p class="note">Numbers and arrows show the representative path: at each step, the most probable next element. Dashed boxes mark the area of the element viewed at that step.</p>
@@ -243,7 +243,7 @@ MF17:{c:'Michal & Franconeri, "Visual routines are associated with specific grap
 
 const FG=[["start", "Where reading starts"], ["move", "Where the eye goes next"], ["sal", "What stands out"], ["msg", "What message is taken"], ["per", "How it is perceived"], ["info", "Design rationale (not in the computation)"]];
 const FM={"B16": ["start", "Title and text first, and longest"], "SS26": ["start", "Title by role, not position"], "M17": ["start", "First three stops: data and title"], "UE23": ["start", "Top-left bias (experimental)"], "Q24": ["move", "Decode first, then patterns"], "DV25": ["move", "Highlighted mark → its axis label"], "SH25": ["move", "Label → mark → read value"], "Y23": ["move", "Encoding first, then values"], "L16": ["move", "Novices build a frame"], "ST23": ["move", "Annotations pull the eye"], "A22": ["sal", "Highlight colour creates focus"], "MF17": ["sal", "First glance to the largest bar"], "K21": ["sal", "The prominent feature of a line"], "J20": ["sal", "Comparison by visible difference"], "T14": ["sal", "Adjacent bars compare best"], "BF24": ["msg", "Groups are compared first"], "X22": ["msg", "Bar arrangement changes comparisons"], "F24": ["msg", "Sorting and stacking change the message"], "KO19": ["msg", "The title takes over recall"], "H14": ["msg", "Stronger correlation is seen better"], "LS22": ["msg", "Four levels of message"], "X20": ["msg", "Illusion-of-causality caution"], "C20": ["msg", "Truncated-axis caution"], "HB10": ["per", "Position > length > angle > area"], "SK16": ["per", "Pies are not read by angle"], "VL17": ["info", "Why these ten chart types"], "M18": ["info", "Natural-image saliency does not fit"], "BY17": ["info", "Importance is not order"]};
-const FT={"rackTitle": "Filter rack — plug papers in and out", "rackNote": "Each filter is one paper. Click a name to see how that paper changes the prediction for this chart; click its switch to actually plug it in or pull it out. The dots (●) show how large the filter's effect is on this chart.", "all": "Plug in all", "none": "Pull out all", "dflt": "Defaults", "game": "Guessing game", "gameOn": "End game", "count": "Filters plugged in", "score": "Score", "gameNote": "Game: you start with an empty reader (no filters). Each time you press a switch, you are asked to guess the effect before the filter goes in.", "finding": "What the paper found", "impl": "What it does in the model", "isOn": "Currently plugged in. What this filter changes on this chart:", "isOff": "Currently pulled out. Plugging it in would change, on this chart:", "put": "Plug this filter in", "take": "Pull this filter out", "noEff": "This filter changes nothing on this chart. Its effect shows on other chart types, or on charts with the element the paper is about (highlight colour, legend, annotation, truncated axis, and so on).", "infoOnly": "This paper is a rationale for how the model was designed. It is not part of the computation, so plugging it in or out leaves the prediction unchanged.", "dispOnly": "The numbers stay the same; only the wording and labels in the step descriptions change (phase labels, message levels, accuracy notes).", "eStart": "Starting point", "eAttn": "Attention share", "ePath": "Representative path", "eSal": "The most salient mark becomes a different one", "eMsg": "First message", "eMsgP": "Message weight", "eWarn": "A caution appears", "without": "without", "with_": "with", "ghostOn": "The grey dotted line on the chart is the path without this filter.", "ghostOff": "The grey dotted line on the chart is the path with this filter.", "qPut": "If you plug this filter in, which element gains the most attention share?", "qTake": "If you pull this filter out, which element gains the most attention share?", "optNone": "Hardly anything changes", "right": "Correct", "wrong": "Not quite", "ans": "Answer", "gamePick": "Press a switch to plug a filter in. You will be asked about its effect first.", "offDefault": "off by default", "tiny": "a very small change", "pp": " pts"};
+const FT={"rackTitle": "Filter rack — plug papers in and out", "rackNote": "Each filter is one paper. Click a name to see how that paper changes the prediction for this chart; click its switch to actually plug it in or pull it out. The dots (●) show how large the filter's effect is on this chart.", "all": "Plug in all", "none": "Pull out all", "dflt": "Defaults", "game": "Guessing game", "gameOn": "End game", "count": "Filters plugged in", "score": "Score", "gameNote": "Game: you start with an empty reader (no filters). Each time you press a switch, you are asked to guess the effect before the filter goes in.", "finding": "What the paper found", "impl": "What it does in the model", "isOn": "Currently plugged in. What this filter changes on this chart:", "isOff": "Currently pulled out. Plugging it in would change, on this chart:", "put": "Plug this filter in", "take": "Pull this filter out", "noEff": "This filter changes nothing on this chart. Its effect shows on other chart types, or on charts with the element the paper is about (highlight colour, legend, annotation, truncated axis, and so on).", "infoOnly": "This paper is a rationale for how the model was designed. It is not part of the computation, so plugging it in or out leaves the prediction unchanged.", "dispOnly": "The numbers stay the same; only the wording and labels in the step descriptions change (phase labels, message levels, accuracy notes).", "eStart": "Starting point", "eAttn": "Attention share", "ePath": "Representative path", "eSal": "The most salient mark becomes a different one", "eMsg": "First message", "eMsgP": "Message weight", "eWarn": "A caution appears", "without": "without", "with_": "with", "ghostOn": "The grey dotted line on the chart is the path without this filter.", "ghostOff": "The grey dotted line on the chart is the path with this filter.", "qPut": "If you plug this filter in, which element gains the most attention share?", "qTake": "If you pull this filter out, which element gains the most attention share?", "optNone": "Hardly anything changes", "right": "Correct", "wrong": "Not quite", "ans": "Answer", "gamePick": "Press a switch to plug a filter in. You will be asked about its effect first.", "offDefault": "off by default", "play": "▶ Play as animation", "stop": "■ Stop", "step": "Step", "animEnd": "reading ends", "tiny": "a very small change", "pp": " pts"};
 const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
 let ON=new Set(F_DEFAULT);
 const on=id=>ON.has(id);
@@ -526,10 +526,10 @@ function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||
 function solve(model,f,lite){
   const S=model.states, bit={};S.forEach((s,i)=>bit[s]=1<<i);
   const seenOf=m=>{const o={};S.forEach(s=>{if(m&bit[s])o[s]=1});return o};
-  const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;
+  const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;const stepDist=[];
   let layer=new Map();for(const s in model.start)layer.set(s+'|'+bit[s],model.start[s]);
   for(let k=1;k<=10&&layer.size;k++){const next=new Map();
-    for(const [key,p] of layer){const [cur,ms]=key.split('|'),m=+ms,seen=seenOf(m);ev[cur]+=p;
+    for(const [key,p] of layer){const [cur,ms]=key.split('|'),m=+ms,seen=seenOf(m);ev[cur]+=p;const sdk=stepDist[k-1]||(stepDist[k-1]={});sdk[cur]=(sdk[cur]||0)+p;
       const d=nextDist(model,cur,seen), stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
       if(stop>0){meanLen+=k*p*stop;for(const s in seen)visit[s]+=p*stop}
       if(stop<1)for(const b in d){const kk=b+'|'+(m|bit[b]);next.set(kk,(next.get(kk)||0)+p*(1-stop)*d[b])}}
@@ -548,7 +548,7 @@ function solve(model,f,lite){
   })([s],{[s]:1},model.start[s]);
   paths.sort((a,b)=>b[1]-a[1]);
   const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
-  return {visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
+  return {stepDist,visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
 }
 
 
@@ -693,18 +693,18 @@ function heatPoints(model,X,f,sim,info){
   }
   return P;
 }
-function drawHeat(model,sim,X,f,info){
+function drawHeat(model,sim,X,f,info,AO,MX0){
   const cv=$('#heat'),wrap=$('#chartWrap'),W=wrap.scrollWidth,H=wrap.scrollHeight,sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc);
   cv.width=w;cv.height=h;cv.style.width=W+'px';cv.style.height=H+'px';
   const g=new Float32Array(w*h);
-  for(const p of heatPoints(model,X,f,sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
+  for(const p of heatPoints(model,X,f,AO?{attn:AO}:sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
     for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(h-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(w-1,Math.ceil(cx+r));x++){
       const d=((x-cx)**2+(y-cy)**2)/(2*sg*sg);if(d<4.5)g[y*w+x]+=k*Math.exp(-d)}}
-  let mx=0;for(let i=0;i<g.length;i++)if(g[i]>mx)mx=g[i];
+  let mx=0;for(let i=0;i<g.length;i++)if(g[i]>mx)mx=g[i];if(MX0)mx=MX0;
   const ctx=cv.getContext('2d'),im=ctx.createImageData(w,h),st=[[56,189,248],[139,92,246],[225,29,72]];
   for(let i=0;i<g.length;i++){const t0=Math.pow(g[i]/(mx||1),.45);if(t0<.2)continue;const t=(t0-.2)/.8,u=Math.min(1,t)*2,a=u<1?0:1,b=u<1?u:u-1,c0=st[a],c1=st[a+1]||st[2];
     im.data[i*4]=c0[0]+(c1[0]-c0[0])*b;im.data[i*4+1]=c0[1]+(c1[1]-c0[1])*b;im.data[i*4+2]=c0[2]+(c1[2]-c0[2])*b;im.data[i*4+3]=255*Math.min(.8,.16+.66*t)}
-  ctx.putImageData(im,0,0);
+  ctx.putImageData(im,0,0);return mx;
 }
 let VIEW='both';
 function applyView(){$('#heat').style.display=VIEW==='path'?'none':'';$('#overlay').style.display=VIEW==='heat'?'none':'';document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===VIEW))}
@@ -754,7 +754,7 @@ function render(info,X,f,model,sim){
 let last=null;
 async function run(){
   $('#err').textContent='';
-  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');cv.width=cv.width;last=null;CTX=null;GHOST=null;drawRack();$('#fdetail').innerHTML=''};
+  const clear=()=>{['#steps','#msgs','#start','#attn','#trans','#paths','#vis','#overlay','#diagram'].forEach(k=>$(k).innerHTML='');$('#typeBadge').textContent='';const cv=$('#heat');killAnim();cv.width=cv.width;last=null;CTX=null;GHOST=null;drawRack();$('#fdetail').innerHTML=''};
   let spec;try{spec=JSON.parse($('#spec').value)}catch(e){clear();$('#err').textContent='Could not parse the JSON: '+e.message;return}
   try{
     if(spec.vconcat||spec.hconcat||spec.concat||spec.repeat||spec.facet)throw new Error('Multi-view specifications (concat, repeat, facet) are not supported. Please enter the specification of a single chart.');
@@ -818,7 +818,7 @@ function cmpRes(a,b){ // a = without the filter, b = with it
 }
 function effects(){FX={};for(const id in FM){if(F_INFO.includes(id)){FX[id]={c:{any:false,lvl:0,mag:0},other:null};continue}
   const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other}}}
-function recompute(){if(!CTX)return;const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
+function recompute(){if(!CTX)return;killAnim();const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
   GHOST=null;if(SEL&&FX[SEL]&&FX[SEL].other&&FX[SEL].c.path&&!(GAME.on&&!(GAME.res&&GAME.res.id===SEL))){const o=FX[SEL].other;GHOST=o.sim.rep.map(s=>o.model.pos[s].c)}
   render(CTX.info,CTX.X,r.f,r.model,r.sim);drawRack();showDetail()}
 function drawRack(){
@@ -873,6 +873,28 @@ function showDetail(){const box=$('#fdetail');if(!SEL){box.innerHTML='';return}
   h+=`<button class="go" data-tg="1">${isOn?FT.take:FT.put}</button>`;
   box.innerHTML=h;box.querySelector('[data-tg]').onclick=()=>toggle(id);
 }
+/* ================= animation ================= */
+let ANIM=null;
+function killAnim(){if(ANIM){cancelAnimationFrame(ANIM.raf);ANIM=null}$('#animBtn').textContent=FT.play;$('#animLbl').textContent=''}
+function stopAnim(){killAnim();if(last){drawOverlay(last.model,last.sim,last.X);drawHeat(last.model,last.sim,last.X,last.f,last.info);applyView()}}
+function playAnim(){if(ANIM){stopAnim();return}if(!last)return;
+  const {model,sim,X,f,info}=last,SD=sim.stepDist,n=SD.length,dw=s=>on('B16')&&DWELL[s]||1;
+  let tot=0;SD.forEach(d=>{for(const s in d)tot+=d[s]*dw(s)});
+  const MX=drawHeat(model,sim,X,f,info),o=$('#overlay');o.innerHTML='';$('#heat').style.display='';o.style.display='';
+  const trail=sv('path',{d:'',fill:'none',stroke:'#c2410c','stroke-width':2.5,'stroke-linejoin':'round',opacity:.55},o);
+  const halo=sv('circle',{r:17,fill:'#c2410c',opacity:.22},o),dot=sv('circle',{r:8,fill:'#c2410c',stroke:'#fff','stroke-width':2.5},o);
+  const P=sim.rep.map(s=>model.pos[s].c),DUR=1100,t0=performance.now();
+  $('#animBtn').textContent=FT.stop;ANIM={raf:0};
+  const frame=now=>{if(!ANIM)return;const t=Math.max(0,(now-t0)/DUR);if(t>=n){stopAnim();return}
+    const k=Math.floor(t),u=t-k,w={};
+    SD.forEach((d,i)=>{const m=i<k?1:i===k?u:0;if(m)for(const s in d)w[s]=(w[s]||0)+d[s]*dw(s)*m/tot});
+    drawHeat(model,sim,X,f,info,w,MX);
+    const i=Math.min(P.length-1,k),a=P[i],b=P[Math.min(P.length-1,i+1)],m=Math.max(0,(u-.6)/.4),e=m*m*(3-2*m),x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e;
+    trail.setAttribute('d',P.slice(0,i+1).map((p,j)=>(j?'L':'M')+p.x+','+p.y).join('')+'L'+x+','+y);
+    [dot,halo].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});halo.setAttribute('r',14+5*Math.sin(now/160));
+    $('#animLbl').textContent=FT.step+' '+(k+1)+' / '+n+' · '+(k<P.length?SL(sim.rep[k],info):FT.animEnd);
+    ANIM.raf=requestAnimationFrame(frame)};
+  ANIM.raf=requestAnimationFrame(frame)}
 function loadEx(i){const s={$schema:'https://vega.github.io/schema/vega-lite/v5.json',...EX[i][1]};$('#spec').value=JSON.stringify(s,null,1)}
 $('#ex').onchange=e=>{loadEx(+e.target.value);run()};
 $('#run').onclick=run;
@@ -941,7 +963,7 @@ $('#lim').innerHTML=`
 </ul>`;
 
 $('#how').insertAdjacentHTML('afterbegin',"<h2>Reading the model through filters</h2><p>Every paper behind this model is now a <b>filter</b>. In the filter rack on the Predict tab, plugging a paper in or out recomputes the prediction at once and shows what that paper changes on this chart (starting point, attention share, representative path, first message). With every filter pulled out you get an \"empty reader\" that wanders almost evenly between elements.</p><ul><li>When one transition probability or weight rests on several papers, it is applied in proportion to how many of them are plugged in; the rest stays at a neutral value (transition 0.11, start 0.1, message 0.3). This way of splitting is an assumption <span class=\"tag t-asm\">assumption</span>.</li><li>Transitions with no evidence tag and the stopping rule are model assumptions, so they always apply regardless of filters.</li><li><b>UE23 (top-left bias)</b> is an experimental filter that is pulled out by default. It comes from UIs and posters, and it is unknown whether it holds for a single chart. When plugged in, starting weights are multiplied by a factor (0.5–2×) that grows toward the top-left corner.</li><li>The <b>guessing game</b> asks \"which element gains the most attention share?\" before a filter goes in. The answer is what the model computes, not a measurement of people.</li></ul>");
-drawRack();
+drawRack();$('#animBtn').textContent=FT.play;$('#animBtn').onclick=playAnim;
 loadEx(0); window.addEventListener('load',()=>run());
 </script>
 </body>
