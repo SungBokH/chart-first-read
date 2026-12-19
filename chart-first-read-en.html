@@ -119,7 +119,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
    <div id="fdetail"></div>
    <div class="card">
     <h2>2. Reading order and heatmap <span id="typeBadge" class="badge"></span></h2>
-    <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <label class="note" style="margin-left:6px;white-space:nowrap"><input type="checkbox" id="animAll" style="vertical-align:-2px"> all readers</label> <span class="note" id="animLbl"></span><br>
+    <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <label class="note" style="margin-left:6px;white-space:nowrap"><input type="checkbox" id="animAll" style="vertical-align:-2px"> average over all readers (off: the one representative reader the order shows)</label> <span class="note" id="animLbl"></span><br>
     <div id="chartWrap"><div id="vis"></div><canvas id="heat"></canvas><svg id="overlay"></svg></div>
     <p class="note">The heatmap is a prediction that spreads each element's share of attention over that element's area <span class="ramp"></span> left = looked at less, right = looked at more. It is not a pixel-level saliency model.</p>
     <p class="note">Numbers and arrows show the representative path: at each step, the most probable next element. Dashed boxes mark the area of the element viewed at that step.</p>
@@ -510,7 +510,8 @@ function buildModel(info,X,f){
   if(has.C)pos.C={box:f.Cmp.box,c:cb(f.Cmp)};
   
   if(has.S&&info.type!=='pie'){const sp=f.S.top||pos.S.c, sc=pos.S.c, cl=(v,a,b)=>Math.max(a,Math.min(b,v));
-    if(pos.CL&&on('DV25')){const b=pos.CL.box;pos.CL.c=info.horiz?{x:b.x+b.w/2,y:cl(sc.y,b.y,b.y+b.h)}:{x:cl(sc.x,b.x,b.x+b.w),y:b.y+b.h/2}}
+    for(const [k,o] of [['S',f.S],['C',f.Cmp]]){const q=pos[k];if(q&&o&&o.top&&Math.max(q.box.w,q.box.h)>60&&info.type!=='pie'&&!['line','area','sarea'].includes(info.type))q.c={x:o.top.x,y:o.top.y+(info.horiz?0:9)}}
+  if(pos.CL&&on('DV25')){const b=pos.CL.box;pos.CL.c=info.horiz?{x:b.x+b.w/2,y:cl(sc.y,b.y,b.y+b.h)}:{x:cl(sc.x,b.x,b.x+b.w),y:b.y+b.h/2}}
     if(pos.VL&&on('SH25')){const b=pos.VL.box;pos.VL.c=info.horiz?{x:cl(sp.x,b.x,b.x+b.w),y:b.y+b.h/2}:{x:b.x+b.w/2,y:cl(sp.y,b.y,b.y+b.h)}}}
   const states=Object.keys(ST).filter(k=>has[k]);
   
@@ -719,6 +720,7 @@ function heatPoints(model,X,f,sim,info){
   return P;
 }
 function drawHeat(model,sim,X,f,info,AO,MX0){
+  if(!AO&&!$('#animAll').checked)AO=repW(model,sim);
   const cv=$('#heat'),wrap=$('#chartWrap'),W=wrap.scrollWidth,H=wrap.scrollHeight,sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc);
   cv.width=w;cv.height=h;cv.style.width=W+'px';cv.style.height=H+'px';
   const g=new Float32Array(w*h);
@@ -902,16 +904,20 @@ function showDetail(){const box=$('#fdetail');if(!SEL){box.innerHTML='';return}
 let ANIM=null;
 function killAnim(){if(ANIM){cancelAnimationFrame(ANIM.raf);ANIM=null}$('#animBtn').textContent=FT.play;$('#animLbl').textContent=''}
 function stopAnim(){killAnim();if(last){drawOverlay(last.model,last.sim,last.X);drawHeat(last.model,last.sim,last.X,last.f,last.info);applyView()}}
+function repW(model,sim,t){const R=sim.rep,dw=s=>on('B16')&&DWELL[s]||1,n=R.length;if(t===undefined)t=n;let tot=0;R.forEach(s=>tot+=dw(s));
+  const k=Math.floor(t),u=t-k,w={},fl={};
+  R.forEach((s,i)=>{const m=i<k?1:i===k?Math.min(1,u/.6):0;if(m)w[s]=(w[s]||0)+dw(s)*m/tot;
+    if(i){const g=i-1<k?1:i-1===k?Math.max(0,(u-.6)/.4):0,e=R[i-1]+'>'+s;if(g)fl[e]=(fl[e]||0)+g/tot}});return {attn:w,flowN:fl}}
 function playAnim(){if(ANIM){stopAnim();return}if(!last)return;
   const {model,sim,X,f,info}=last,ALL=$('#animAll').checked,dw=s=>on('B16')&&DWELL[s]||1,R=sim.rep,P=R.map(s=>model.pos[s].c);
-  const SD=ALL?sim.stepDist:R.map(s=>({[s]:1})), SF=ALL?sim.stepFlow:R.slice(1).map((s,i)=>({[R[i]+'>'+s]:1})), n=SD.length;
+  const SD=ALL?sim.stepDist:R.map(s=>({[s]:1})), SF=ALL?sim.stepFlow:R.slice(1).map((s,i)=>({[R[i]+'>'+s]:1})), n=SD.length, WW=$('#chartWrap').scrollWidth;let shown=0;
   let tot=0;SD.forEach(d=>{for(const s in d)tot+=d[s]*dw(s)});
   const upto=t=>{const k=Math.floor(t),u=t-k,w={},fl={},mv=Math.max(0,(u-.6)/.4);
     SD.forEach((d,i)=>{const m=i<k?1:i===k?Math.min(1,u/.6):0;if(m)for(const s in d)w[s]=(w[s]||0)+d[s]*dw(s)*m/tot});
     SF.forEach((d,i)=>{const m=i<k?1:i===k?mv:0;if(m)for(const e in d)fl[e]=(fl[e]||0)+d[e]*m/tot});return {attn:w,flowN:fl}};
   const MX=drawHeat(model,sim,X,f,info,upto(n)),o=$('#overlay');o.innerHTML='';$('#heat').style.display='';o.style.display='';
   const trail=sv('path',{d:'',fill:'none',stroke:'#c2410c','stroke-width':2.5,'stroke-linejoin':'round',opacity:.55},o);
-  const halo=sv('circle',{r:17,fill:'#c2410c',opacity:.22},o),dot=sv('circle',{r:8,fill:'#c2410c',stroke:'#fff','stroke-width':2.5},o);
+  const halo=sv('circle',{r:17,fill:'#c2410c',opacity:.22},o),dot=sv('circle',{r:13.5,fill:'none',stroke:'#c2410c','stroke-width':3},o);
   const DUR=1100,HOLD=ALL?0:1.4,t0=performance.now();
   $('#animBtn').textContent=FT.stop;ANIM={raf:0};
   const frame=now=>{if(!ANIM)return;const tt=Math.max(0,(now-t0)/DUR);if(tt>=n+HOLD){stopAnim();return}
@@ -920,6 +926,10 @@ function playAnim(){if(ANIM){stopAnim();return}if(!last)return;
     const i=Math.min(P.length-1,k),a=P[i],b=P[Math.min(P.length-1,i+1)],m=Math.max(0,(u-.6)/.4),e=m*m*(3-2*m),x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e;
     trail.setAttribute('d',P.slice(0,i+1).map((p,j)=>(j?'L':'M')+p.x+','+p.y).join('')+'L'+x+','+y);
     [dot,halo].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});halo.setAttribute('r',14+5*Math.sin(now/160));
+    while(shown<=Math.min(k,P.length-1)){const st=R[shown],bx=model.pos[st].box,q=st==='T'?{x:P[shown].x,y:bx.y-10<13?bx.y+bx.h+10:bx.y-10}:P[shown],left=q.x>WW-150,ob=st==='S'?f.S:st==='C'?f.Cmp:null,nm=SL(st,info)+(ob&&ob.label?' · '+ob.label:''),g=sv('g',{},o);o.insertBefore(g,halo);
+      sv('circle',{cx:q.x,cy:q.y,r:10,fill:'#c2410c',stroke:'#fff','stroke-width':2},g);
+      sv('text',{x:q.x,y:q.y+4,'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#fff','font-family':'sans-serif'},g,shown+1);
+      sv('text',{x:q.x+(left?-15:15),y:q.y+4,'text-anchor':left?'end':'start','font-size':12.5,'font-weight':700,fill:'#7c2d12',stroke:'#fff','stroke-width':3.5,'paint-order':'stroke','stroke-linejoin':'round','font-family':'sans-serif'},g,nm);shown++}
     $('#animLbl').textContent=(ALL?'':FT.animOne+' · ')+FT.step+' '+(k+1)+' / '+n+' · '+(k<P.length?SL(R[k],info):FT.animEnd);
     ANIM.raf=requestAnimationFrame(frame)};
   ANIM.raf=requestAnimationFrame(frame)}
@@ -991,7 +1001,7 @@ $('#lim').innerHTML=`
 </ul>`;
 
 $('#how').insertAdjacentHTML('afterbegin',"<h2>Reading the model through filters</h2><p>Every paper behind this model is now a <b>filter</b>. In the filter rack on the Predict tab, plugging a paper in or out recomputes the prediction at once and shows what that paper changes on this chart (starting point, attention share, representative path, first message). With every filter pulled out you get an \"empty reader\" that wanders almost evenly between elements.</p><ul><li>When one transition probability or weight rests on several papers, it is applied in proportion to how many of them are plugged in; the rest stays at a neutral value (transition 0.11, start 0.1, message 0.3). This way of splitting is an assumption <span class=\"tag t-asm\">assumption</span>.</li><li>Transitions with no evidence tag and the stopping rule are model assumptions, so they always apply regardless of filters.</li><li><b>UE23 (top-left bias)</b> is an experimental filter that is pulled out by default. It comes from UIs and posters, and it is unknown whether it holds for a single chart. When plugged in, starting weights are multiplied by a factor (0.5–2×) that grows toward the top-left corner.</li><li>The <b>guessing game</b> asks \"which element gains the most attention share?\" before a filter goes in. The answer is what the model computes, not a measurement of people.</li></ul>");
-drawRack();$('#animBtn').textContent=FT.play;$('#animBtn').onclick=playAnim;
+drawRack();$('#animBtn').textContent=FT.play;$('#animBtn').onclick=playAnim;$('#animAll').onchange=()=>{stopAnim()};
 loadEx(0); window.addEventListener('load',()=>run());
 </script>
 </body>
