@@ -119,7 +119,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
    <div id="fdetail"></div>
    <div class="card">
     <h2>2. Reading order and heatmap <span id="typeBadge" class="badge"></span></h2>
-    <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <span class="note" id="animLbl"></span><br>
+    <div class="seg" id="viewSeg"><button data-view="both" class="on">Both</button><button data-view="path">Order</button><button data-view="heat">Heatmap</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <label class="note" style="margin-left:6px;white-space:nowrap"><input type="checkbox" id="animAll" style="vertical-align:-2px"> all readers</label> <span class="note" id="animLbl"></span><br>
     <div id="chartWrap"><div id="vis"></div><canvas id="heat"></canvas><svg id="overlay"></svg></div>
     <p class="note">The heatmap is a prediction that spreads each element's share of attention over that element's area <span class="ramp"></span> left = looked at less, right = looked at more. It is not a pixel-level saliency model.</p>
     <p class="note">Numbers and arrows show the representative path: at each step, the most probable next element. Dashed boxes mark the area of the element viewed at that step.</p>
@@ -235,16 +235,31 @@ UE23:{c:'Jiang et al., "UEyes: Understanding Visual Saliency across User Interfa
 M17:{c:'Matzen et al., "Patterns of Attention: How Data Visualizations Are Read"',v:'HCI International 2017 (outside the target venues)',d:'',inV:0,
  f:'In 5 s free viewing, share of trials in which a region was among the first three visited: data 80.5%, title 67.5%, data labels 50.8%, legend 40.5%, y-axis 40.3%, x-axis 18.7%. Title fixations peak at 0.75–1 s and data overtakes at about 1.5 s. Axes with words 56.4%, numeric-only axes 22.0%.',
  i:'The relative size of the starting-point weights (title and data ≫ legend and axes), and the reason a category axis with words (0.08) is weighted above a numeric axis (0.02). Used only as supporting evidence because it is outside the target venues.'},
+LS19:{c:'Lisi, Solomon & Morgan, "Gain control of saccadic eye movements is probabilistic"',v:'PNAS 116, 2019 (outside the target venues · vision science)',d:'10.1073/pnas.1901963116',inV:0,
+ f:'Saccades have a systematic bias to fall short of their target, by about 10% of the target distance; the error is often made up by a secondary, corrective saccade.',
+ i:'When gaze moves from element a to b, part of the arrivals first land briefly just short of b (at 90% of the path) before reaching it, and heat is added there. A short landing fixation is given half the weight of a normal one (assumption). Attention-share numbers are unchanged; only the heatmap shape changes.'},
+TY13:{c:'Tian, Ying & Zee, "Revisiting corrective saccades: role of visual feedback"',v:'Vision Research, 2013 (outside the target venues · vision science)',d:'',inV:0,
+ f:'Citing Weber & Daroff (1971): about 70% of 10° saccades are accurate and need no correction; among the rest, undershoot is more common than overshoot, and it becomes more prevalent as saccades get larger.',
+ i:'The probability of landing short grows with distance: 3% per degree, capped at 60% (a line fitted so that 10° gives 30%; the rest of the range is an assumption). 40 px is taken as 1° of visual angle. When off, the probability is fixed at 30%.'},
+VC17:{c:'Vitu, Casteau, Adeli, Zelinsky & Castet, "The magnification factor accounts for the greater hypometria and imprecision of larger saccades"',v:'Journal of Vision 17(4):2, 2017 (outside the target venues · vision science)',d:'10.1167/17.4.2',inV:0,
+ f:'Saccades to a single target undershoot by about 10% of its eccentricity, and with greater eccentricity the landing-position distribution gets more elongated along the saccade direction and skewed toward the launch site (shown for 0.5°–15°).',
+ i:'The short-landing spot is spread along the path (from 76% to 95%, with a longer tail toward the launch side) instead of being a single point, so heat smears from an element back toward where the eye came from. When off, a single point at 90% is used.'},
+VN11:{c:'Van der Stigchel & Nijboer, "The global effect: what determines where the eyes land?"',v:'Journal of Eye Movement Research 4(2), 2011 (outside the target venues · vision science)',d:'',inV:0,
+ f:'When several elements are close together, the eye tends to land near their centre of gravity rather than on one of them (the global effect, Findlay 1982); it is mainly seen when the elements are near each other.',
+ i:'If another element lies within 100 px (about 2.5°) of the element being reached, part of the arrivals (10% of the flow) is taken to land first at the midpoint of the two, and heat is added there. The 10% and 100 px are assumptions.'},
+DK17:{c:'Duchowski et al., "An Inverse-Linear Logistic Model of the Main Sequence"',v:'Journal of Eye Movement Research 10(3), 2017 (outside the target venues · vision science)',d:'10.16910/jemr.10.3.4',inV:0,
+ f:'Saccade duration grows almost linearly with amplitude (the main sequence). For the linear form MT = a + b·A, values of a = 37 ms and b = 2.7 ms/° are reported. A saccade is a ballistic movement that is over in tens of milliseconds.',
+ i:'A fixation-only heatmap has nothing between elements, but a heatmap built from raw gaze samples includes in-flight samples along the path. Each move lays (37 + 2.7 × distance°) ms ÷ a 300 ms fixation (assumption) of weight evenly along the straight line a→b. This is the filter that connects the heatmap along the path.'},
 MF17:{c:'Michal & Franconeri, "Visual routines are associated with specific graph interpretations"',v:'Cognitive Research: Principles and Implications 2017 (outside the target venues)',d:'10.1186/s41235-017-0059-2',inV:0,
  f:'In a bar-size comparison task, 16 of the 21 participants with a clear bias made their first saccade to the larger bar.',
  i:'The reason the "most salient mark" of a bar chart without a highlight is the largest bar (supporting evidence only, since the result comes from a task condition).'}
 };
 
 
-const FG=[["start", "Where reading starts"], ["move", "Where the eye goes next"], ["sal", "What stands out"], ["msg", "What message is taken"], ["per", "How it is perceived"], ["info", "Design rationale (not in the computation)"]];
-const FM={"B16": ["start", "Title and text first, and longest"], "SS26": ["start", "Title by role, not position"], "M17": ["start", "First three stops: data and title"], "UE23": ["start", "Top-left bias (experimental)"], "Q24": ["move", "Decode first, then patterns"], "DV25": ["move", "Highlighted mark → its axis label"], "SH25": ["move", "Label → mark → read value"], "Y23": ["move", "Encoding first, then values"], "L16": ["move", "Novices build a frame"], "ST23": ["move", "Annotations pull the eye"], "A22": ["sal", "Highlight colour creates focus"], "MF17": ["sal", "First glance to the largest bar"], "K21": ["sal", "The prominent feature of a line"], "J20": ["sal", "Comparison by visible difference"], "T14": ["sal", "Adjacent bars compare best"], "BF24": ["msg", "Groups are compared first"], "X22": ["msg", "Bar arrangement changes comparisons"], "F24": ["msg", "Sorting and stacking change the message"], "KO19": ["msg", "The title takes over recall"], "H14": ["msg", "Stronger correlation is seen better"], "LS22": ["msg", "Four levels of message"], "X20": ["msg", "Illusion-of-causality caution"], "C20": ["msg", "Truncated-axis caution"], "HB10": ["per", "Position > length > angle > area"], "SK16": ["per", "Pies are not read by angle"], "VL17": ["info", "Why these ten chart types"], "M18": ["info", "Natural-image saliency does not fit"], "BY17": ["info", "Importance is not order"]};
-const FT={"rackTitle": "Filter rack — plug papers in and out", "rackNote": "Each filter is one paper. Click a name to see how that paper changes the prediction for this chart; click its switch to actually plug it in or pull it out. The dots (●) show how large the filter's effect is on this chart.", "all": "Plug in all", "none": "Pull out all", "dflt": "Defaults", "game": "Guessing game", "gameOn": "End game", "count": "Filters plugged in", "score": "Score", "gameNote": "Game: you start with an empty reader (no filters). Each time you press a switch, you are asked to guess the effect before the filter goes in.", "finding": "What the paper found", "impl": "What it does in the model", "isOn": "Currently plugged in. What this filter changes on this chart:", "isOff": "Currently pulled out. Plugging it in would change, on this chart:", "put": "Plug this filter in", "take": "Pull this filter out", "noEff": "This filter changes nothing on this chart. Its effect shows on other chart types, or on charts with the element the paper is about (highlight colour, legend, annotation, truncated axis, and so on).", "infoOnly": "This paper is a rationale for how the model was designed. It is not part of the computation, so plugging it in or out leaves the prediction unchanged.", "dispOnly": "The numbers stay the same; only the wording and labels in the step descriptions change (phase labels, message levels, accuracy notes).", "eStart": "Starting point", "eAttn": "Attention share", "ePath": "Representative path", "eSal": "The most salient mark becomes a different one", "eMsg": "First message", "eMsgP": "Message weight", "eWarn": "A caution appears", "without": "without", "with_": "with", "ghostOn": "The grey dotted line on the chart is the path without this filter.", "ghostOff": "The grey dotted line on the chart is the path with this filter.", "qPut": "If you plug this filter in, which element gains the most attention share?", "qTake": "If you pull this filter out, which element gains the most attention share?", "optNone": "Hardly anything changes", "right": "Correct", "wrong": "Not quite", "ans": "Answer", "gamePick": "Press a switch to plug a filter in. You will be asked about its effect first.", "offDefault": "off by default", "play": "▶ Play as animation", "stop": "■ Stop", "step": "Step", "animEnd": "reading ends", "tiny": "a very small change", "pp": " pts"};
-const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
+const FG=[["start", "Where reading starts"], ["move", "Where the eye goes next"], ["sal", "What stands out"], ["msg", "What message is taken"], ["per", "How it is perceived"], ["eye", "How gaze actually lands (heatmap shape)"], ["info", "Design rationale (not in the computation)"]];
+const FM={"B16": ["start", "Title and text first, and longest"], "SS26": ["start", "Title by role, not position"], "M17": ["start", "First three stops: data and title"], "UE23": ["start", "Top-left bias (experimental)"], "Q24": ["move", "Decode first, then patterns"], "DV25": ["move", "Highlighted mark → its axis label"], "SH25": ["move", "Label → mark → read value"], "Y23": ["move", "Encoding first, then values"], "L16": ["move", "Novices build a frame"], "ST23": ["move", "Annotations pull the eye"], "A22": ["sal", "Highlight colour creates focus"], "MF17": ["sal", "First glance to the largest bar"], "K21": ["sal", "The prominent feature of a line"], "J20": ["sal", "Comparison by visible difference"], "T14": ["sal", "Adjacent bars compare best"], "BF24": ["msg", "Groups are compared first"], "X22": ["msg", "Bar arrangement changes comparisons"], "F24": ["msg", "Sorting and stacking change the message"], "KO19": ["msg", "The title takes over recall"], "H14": ["msg", "Stronger correlation is seen better"], "LS22": ["msg", "Four levels of message"], "X20": ["msg", "Illusion-of-causality caution"], "C20": ["msg", "Truncated-axis caution"], "HB10": ["per", "Position > length > angle > area"], "SK16": ["per", "Pies are not read by angle"], "VL17": ["info", "Why these ten chart types"], "M18": ["info", "Natural-image saliency does not fit"], "BY17": ["info", "Importance is not order"], "LS19": ["eye", "Landing 10% short of the target"], "TY13": ["eye", "Farther means short more often"], "VC17": ["eye", "Landings smear along the direction"], "VN11": ["eye", "Landing between close elements"], "DK17": ["eye", "In-flight gaze marks the path"]};
+const FT={"rackTitle": "Filter rack — plug papers in and out", "rackNote": "Each filter is one paper. Click a name to see how that paper changes the prediction for this chart; click its switch to actually plug it in or pull it out. The dots (●) show how large the filter's effect is on this chart.", "all": "Plug in all", "none": "Pull out all", "dflt": "Defaults", "game": "Guessing game", "gameOn": "End game", "count": "Filters plugged in", "score": "Score", "gameNote": "Game: you start with an empty reader (no filters). Each time you press a switch, you are asked to guess the effect before the filter goes in.", "finding": "What the paper found", "impl": "What it does in the model", "isOn": "Currently plugged in. What this filter changes on this chart:", "isOff": "Currently pulled out. Plugging it in would change, on this chart:", "put": "Plug this filter in", "take": "Pull this filter out", "noEff": "This filter changes nothing on this chart. Its effect shows on other chart types, or on charts with the element the paper is about (highlight colour, legend, annotation, truncated axis, and so on).", "infoOnly": "This paper is a rationale for how the model was designed. It is not part of the computation, so plugging it in or out leaves the prediction unchanged.", "dispOnly": "The numbers stay the same; only the wording and labels in the step descriptions change (phase labels, message levels, accuracy notes).", "eStart": "Starting point", "eAttn": "Attention share", "ePath": "Representative path", "eSal": "The most salient mark becomes a different one", "eMsg": "First message", "eMsgP": "Message weight", "eWarn": "A caution appears", "without": "without", "with_": "with", "ghostOn": "The grey dotted line on the chart is the path without this filter.", "ghostOff": "The grey dotted line on the chart is the path with this filter.", "qPut": "If you plug this filter in, which element gains the most attention share?", "qTake": "If you pull this filter out, which element gains the most attention share?", "optNone": "Hardly anything changes", "right": "Correct", "wrong": "Not quite", "ans": "Answer", "gamePick": "Press a switch to plug a filter in. You will be asked about its effect first.", "offDefault": "off by default", "heatOnly": "The order, attention shares and messages keep their numbers; only the shape of the heatmap changes. Flip the switch and compare the heatmap on the chart.", "animOne": "one representative reader", "play": "▶ Play as animation", "stop": "■ Stop", "step": "Step", "animEnd": "reading ends", "tiny": "a very small change", "pp": " pts"};
+const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_HEAT=['LS19','TY13','VC17','VN11','DK17'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
 let ON=new Set(F_DEFAULT);
 const on=id=>ON.has(id);
 const fr=ids=>{const a=(ids||'').split(' ').filter(Boolean);return a.length?a.filter(on).length/a.length:1};
@@ -526,13 +541,13 @@ function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||
 function solve(model,f,lite){
   const S=model.states, bit={};S.forEach((s,i)=>bit[s]=1<<i);
   const seenOf=m=>{const o={};S.forEach(s=>{if(m&bit[s])o[s]=1});return o};
-  const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;const stepDist=[];
+  const flow={},stepFlow=[];const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;const stepDist=[];
   let layer=new Map();for(const s in model.start)layer.set(s+'|'+bit[s],model.start[s]);
   for(let k=1;k<=10&&layer.size;k++){const next=new Map();
     for(const [key,p] of layer){const [cur,ms]=key.split('|'),m=+ms,seen=seenOf(m);ev[cur]+=p;const sdk=stepDist[k-1]||(stepDist[k-1]={});sdk[cur]=(sdk[cur]||0)+p;
       const d=nextDist(model,cur,seen), stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
       if(stop>0){meanLen+=k*p*stop;for(const s in seen)visit[s]+=p*stop}
-      if(stop<1)for(const b in d){const kk=b+'|'+(m|bit[b]);next.set(kk,(next.get(kk)||0)+p*(1-stop)*d[b])}}
+      if(stop<1)for(const b in d){const kk=b+'|'+(m|bit[b]),q=p*(1-stop)*d[b];next.set(kk,(next.get(kk)||0)+q);const fk=cur+'>'+b,sf=stepFlow[k-1]||(stepFlow[k-1]={});flow[fk]=(flow[fk]||0)+q;sf[fk]=(sf[fk]||0)+q}}
     layer=next}
   
   const L=Math.max(3,Math.round(meanLen)), amax=d=>Object.keys(d).sort((a,b)=>d[b]-d[a])[0];
@@ -547,8 +562,8 @@ function solve(model,f,lite){
     if(stop<1)for(const b in d){const q=p*(1-stop)*d[b];if(q>=5e-5)walk(path.concat(b),{...seen,[b]:1},q)}
   })([s],{[s]:1},model.start[s]);
   paths.sort((a,b)=>b[1]-a[1]);
-  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
-  return {stepDist,visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
+  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));const flowN={};for(const k in flow)flowN[k]=flow[k]/(tot||1);
+  return {stepDist,stepFlow,flowN,visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
 }
 
 
@@ -691,13 +706,23 @@ function heatPoints(model,X,f,sim,info){
       if(big&&o&&o.top){add(o.top.x,o.top.y+(info.horiz?0:9),w*.6,16);spread(boxPts(b,14),w*.4,13)}
       else if(big)spread(boxPts(b,14),w,13);else add(pos.c.x,pos.c.y,w,17)}
   }
+  // landing and in-flight segments (vision-science filters)
+  const PXD=40, Fl=sim.flowN||{};
+  for(const k in Fl){const [a,b]=k.split('>'),A=model.pos[a],B=model.pos[b],w=Fl[k];if(!A||!B||!w)continue;
+    const dx=B.c.x-A.c.x,dy=B.c.y-A.c.y,L=Math.hypot(dx,dy),deg=L/PXD;if(L<50)continue;
+    const at=(t,ww,sg)=>add(A.c.x+dx*t,A.c.y+dy*t,ww,sg);
+    if(on('LS19')){const wu=w*(on('TY13')?Math.min(.6,.03*deg):.3)*.5;
+      if(on('VC17'))[[.76,.12],[.83,.23],[.9,.38],[.95,.27]].forEach(q=>at(q[0],wu*q[1],10));else at(.9,wu,10)}
+    if(on('DK17')){const ws=w*(37+2.7*deg)/300,n=Math.max(2,Math.round(L/9));for(let i=0;i<n;i++)at((i+.5)/n,ws/n,7)}
+    if(on('VN11'))for(const c of model.states){if(c===a||c===b)continue;const C=model.pos[c],d=Math.hypot(C.c.x-B.c.x,C.c.y-B.c.y);if(d>20&&d<100)add((B.c.x+C.c.x)/2,(B.c.y+C.c.y)/2,w*.1,11)}
+  }
   return P;
 }
 function drawHeat(model,sim,X,f,info,AO,MX0){
   const cv=$('#heat'),wrap=$('#chartWrap'),W=wrap.scrollWidth,H=wrap.scrollHeight,sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc);
   cv.width=w;cv.height=h;cv.style.width=W+'px';cv.style.height=H+'px';
   const g=new Float32Array(w*h);
-  for(const p of heatPoints(model,X,f,AO?{attn:AO}:sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
+  for(const p of heatPoints(model,X,f,AO||sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
     for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(h-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(w-1,Math.ceil(cx+r));x++){
       const d=((x-cx)**2+(y-cy)**2)/(2*sg*sg);if(d<4.5)g[y*w+x]+=k*Math.exp(-d)}}
   let mx=0;for(let i=0;i<g.length;i++)if(g[i]>mx)mx=g[i];if(MX0)mx=MX0;
@@ -817,7 +842,7 @@ function cmpRes(a,b){ // a = without the filter, b = with it
   return c;
 }
 function effects(){FX={};for(const id in FM){if(F_INFO.includes(id)){FX[id]={c:{any:false,lvl:0,mag:0},other:null};continue}
-  const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other}}}
+  const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other};if(F_HEAT.includes(id))FX[id].c.lvl=(id==='TY13'||id==='VC17')&&!on('LS19')?0:1}}
 function recompute(){if(!CTX)return;killAnim();const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
   GHOST=null;if(SEL&&FX[SEL]&&FX[SEL].other&&FX[SEL].c.path&&!(GAME.on&&!(GAME.res&&GAME.res.id===SEL))){const o=FX[SEL].other;GHOST=o.sim.rep.map(s=>o.model.pos[s].c)}
   render(CTX.info,CTX.X,r.f,r.model,r.sim);drawRack();showDetail()}
@@ -868,7 +893,7 @@ function showDetail(){const box=$('#fdetail');if(!SEL){box.innerHTML='';return}
       else c.dM.filter(o=>Math.abs(o.d)>=.02).slice(0,2).forEach(o=>L.push(`<b>${FT.eMsgP}</b> · ${esc(o.t.length>46?o.t.slice(0,46)+'…':o.t)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
       c.wAdd.forEach(t=>L.push(`<b>${FT.eWarn}</b> · ${esc(t)}`));
       if(!L.length&&c.any){const o=[...c.dA,...c.dS].sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))[0];if(o&&Math.abs(o.d)>=.0005)L.push(`<b>${c.dA.includes(o)?FT.eAttn:FT.eStart}</b> · ${lab(o.s)} ${(o.a*100).toFixed(1)}% → ${(o.b*100).toFixed(1)}% <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span> (${FT.tiny})`)}
-      h+=`<div class="feff"><p><b>${isOn?FT.isOn:FT.isOff}</b></p>${L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+(F_DISP.includes(id)?FT.dispOnly:FT.noEff)+'</p>'}${GHOST?`<p class="note">${isOn?FT.ghostOn:FT.ghostOff}</p>`:''}</div>`}
+      h+=`<div class="feff"><p><b>${isOn?FT.isOn:FT.isOff}</b></p>${L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+(F_HEAT.includes(id)?FT.heatOnly:F_DISP.includes(id)?FT.dispOnly:FT.noEff)+'</p>'}${GHOST?`<p class="note">${isOn?FT.ghostOn:FT.ghostOff}</p>`:''}</div>`}
   }
   h+=`<button class="go" data-tg="1">${isOn?FT.take:FT.put}</button>`;
   box.innerHTML=h;box.querySelector('[data-tg]').onclick=()=>toggle(id);
@@ -878,21 +903,24 @@ let ANIM=null;
 function killAnim(){if(ANIM){cancelAnimationFrame(ANIM.raf);ANIM=null}$('#animBtn').textContent=FT.play;$('#animLbl').textContent=''}
 function stopAnim(){killAnim();if(last){drawOverlay(last.model,last.sim,last.X);drawHeat(last.model,last.sim,last.X,last.f,last.info);applyView()}}
 function playAnim(){if(ANIM){stopAnim();return}if(!last)return;
-  const {model,sim,X,f,info}=last,SD=sim.stepDist,n=SD.length,dw=s=>on('B16')&&DWELL[s]||1;
+  const {model,sim,X,f,info}=last,ALL=$('#animAll').checked,dw=s=>on('B16')&&DWELL[s]||1,R=sim.rep,P=R.map(s=>model.pos[s].c);
+  const SD=ALL?sim.stepDist:R.map(s=>({[s]:1})), SF=ALL?sim.stepFlow:R.slice(1).map((s,i)=>({[R[i]+'>'+s]:1})), n=SD.length;
   let tot=0;SD.forEach(d=>{for(const s in d)tot+=d[s]*dw(s)});
-  const MX=drawHeat(model,sim,X,f,info),o=$('#overlay');o.innerHTML='';$('#heat').style.display='';o.style.display='';
+  const upto=t=>{const k=Math.floor(t),u=t-k,w={},fl={},mv=Math.max(0,(u-.6)/.4);
+    SD.forEach((d,i)=>{const m=i<k?1:i===k?Math.min(1,u/.6):0;if(m)for(const s in d)w[s]=(w[s]||0)+d[s]*dw(s)*m/tot});
+    SF.forEach((d,i)=>{const m=i<k?1:i===k?mv:0;if(m)for(const e in d)fl[e]=(fl[e]||0)+d[e]*m/tot});return {attn:w,flowN:fl}};
+  const MX=drawHeat(model,sim,X,f,info,upto(n)),o=$('#overlay');o.innerHTML='';$('#heat').style.display='';o.style.display='';
   const trail=sv('path',{d:'',fill:'none',stroke:'#c2410c','stroke-width':2.5,'stroke-linejoin':'round',opacity:.55},o);
   const halo=sv('circle',{r:17,fill:'#c2410c',opacity:.22},o),dot=sv('circle',{r:8,fill:'#c2410c',stroke:'#fff','stroke-width':2.5},o);
-  const P=sim.rep.map(s=>model.pos[s].c),DUR=1100,t0=performance.now();
+  const DUR=1100,HOLD=ALL?0:1.4,t0=performance.now();
   $('#animBtn').textContent=FT.stop;ANIM={raf:0};
-  const frame=now=>{if(!ANIM)return;const t=Math.max(0,(now-t0)/DUR);if(t>=n){stopAnim();return}
-    const k=Math.floor(t),u=t-k,w={};
-    SD.forEach((d,i)=>{const m=i<k?1:i===k?u:0;if(m)for(const s in d)w[s]=(w[s]||0)+d[s]*dw(s)*m/tot});
-    drawHeat(model,sim,X,f,info,w,MX);
+  const frame=now=>{if(!ANIM)return;const tt=Math.max(0,(now-t0)/DUR);if(tt>=n+HOLD){stopAnim();return}
+    const t=Math.min(tt,n-1e-6),k=Math.floor(t),u=t-k;
+    drawHeat(model,sim,X,f,info,upto(t),MX);
     const i=Math.min(P.length-1,k),a=P[i],b=P[Math.min(P.length-1,i+1)],m=Math.max(0,(u-.6)/.4),e=m*m*(3-2*m),x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e;
     trail.setAttribute('d',P.slice(0,i+1).map((p,j)=>(j?'L':'M')+p.x+','+p.y).join('')+'L'+x+','+y);
     [dot,halo].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});halo.setAttribute('r',14+5*Math.sin(now/160));
-    $('#animLbl').textContent=FT.step+' '+(k+1)+' / '+n+' · '+(k<P.length?SL(sim.rep[k],info):FT.animEnd);
+    $('#animLbl').textContent=(ALL?'':FT.animOne+' · ')+FT.step+' '+(k+1)+' / '+n+' · '+(k<P.length?SL(R[k],info):FT.animEnd);
     ANIM.raf=requestAnimationFrame(frame)};
   ANIM.raf=requestAnimationFrame(frame)}
 function loadEx(i){const s={$schema:'https://vega.github.io/schema/vega-lite/v5.json',...EX[i][1]};$('#spec').value=JSON.stringify(s,null,1)}

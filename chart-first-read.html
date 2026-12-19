@@ -119,7 +119,7 @@ details{margin-top:8px}summary{cursor:pointer;color:var(--acc2);font-size:12.5px
    <div id="fdetail"></div>
    <div class="card">
     <h2>2. 읽는 순서와 히트맵 <span id="typeBadge" class="badge"></span></h2>
-    <div class="seg" id="viewSeg"><button data-view="both" class="on">둘 다</button><button data-view="path">순서</button><button data-view="heat">히트맵</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <span class="note" id="animLbl"></span><br>
+    <div class="seg" id="viewSeg"><button data-view="both" class="on">둘 다</button><button data-view="path">순서</button><button data-view="heat">히트맵</button></div> <button class="ghost" id="animBtn" style="padding:4px 12px;font-size:12.5px;vertical-align:top"></button> <label class="note" style="margin-left:6px;white-space:nowrap"><input type="checkbox" id="animAll" style="vertical-align:-2px"> 모든 독자의 분포로</label> <span class="note" id="animLbl"></span><br>
     <div id="chartWrap"><div id="vis"></div><canvas id="heat"></canvas><svg id="overlay"></svg></div>
     <p class="note">히트맵은 요소별 주의 몫을 그 요소의 영역에 퍼뜨린 예측입니다 <span class="ramp"></span> 왼쪽이 적게, 오른쪽이 많이 보는 곳입니다. 화소 단위의 saliency 모델이 아닙니다.</p>
     <p class="note">번호와 화살표는 단계마다 확률이 가장 큰 다음 요소를 이은 대표 경로입니다. 점선 상자는 그 단계에서 보는 요소의 영역입니다.</p>
@@ -238,16 +238,31 @@ UE23:{c:'Jiang et al., "UEyes: Understanding Visual Saliency across User Interfa
 M17:{c:'Matzen et al., "Patterns of Attention: How Data Visualizations Are Read"',v:'HCI International 2017 (지정 학회 밖)',d:'',inV:0,
  f:'5초 자유 관람에서 처음 방문한 세 영역 안에 든 비율: 데이터 80.5%, 제목 67.5%, 데이터 라벨 50.8%, 범례 40.5%, y축 40.3%, x축 18.7%. 제목 응시는 0.75–1초에 정점, 약 1.5초에 데이터가 앞지름. 단어가 적힌 축은 56.4%, 숫자만 있는 축은 22.0%.',
  i:'시작점 가중치의 상대적 크기(제목·데이터 ≫ 범례·축)와, 단어 라벨 축(0.08)을 숫자 축(0.02)보다 크게 둔 근거. 지정 학회 밖 자료라 보조 근거로만 씀.'},
+LS19:{c:'Lisi, Solomon & Morgan, "Gain control of saccadic eye movements is probabilistic"',v:'PNAS 116, 2019 (지정 학회 밖 · 시각 과학)',d:'10.1073/pnas.1901963116',inV:0,
+ f:'시선 도약(saccade)은 목표에 조금 못 미쳐 떨어지는 체계적 편향이 있음. 못 미치는 크기는 목표 거리의 약 10%이고, 그 오차는 흔히 두 번째 교정 도약으로 메움.',
+ i:'요소 a에서 b로 옮겨 갈 때, 일부는 b 바로 앞(경로의 90% 지점)에 먼저 짧게 머문 뒤 b에 도달한다고 보고 그 자리에 히트맵을 더함. 짧게 머무는 응시의 무게는 보통 응시의 절반으로 둠(가정). 주의 몫 수치는 바꾸지 않고 히트맵 모양만 바꿈.'},
+TY13:{c:'Tian, Ying & Zee, "Revisiting corrective saccades: role of visual feedback"',v:'Vision Research, 2013 (지정 학회 밖 · 시각 과학)',d:'',inV:0,
+ f:'Weber & Daroff(1971)의 결과를 인용: 10° 도약의 약 70%는 정확해서 교정이 필요 없고, 나머지 30% 중에서는 못 미침이 더 흔함. 도약이 커질수록 못 미침이 더 잦아짐.',
+ i:'목표 앞에 먼저 떨어질 확률을 이동 거리에 비례시킴: 1°당 3%, 최대 60%(10°에서 30%가 되도록 맞춘 직선이며 그 밖의 구간은 가정). 화면 40px을 시각 1°로 가정. 끄면 거리와 무관하게 30%로 고정.'},
+VC17:{c:'Vitu, Casteau, Adeli, Zelinsky & Castet, "The magnification factor accounts for the greater hypometria and imprecision of larger saccades"',v:'Journal of Vision 17(4):2, 2017 (지정 학회 밖 · 시각 과학)',d:'10.1167/17.4.2',inV:0,
+ f:'단일 목표로의 도약은 목표 거리의 약 10%만큼 못 미치며, 목표가 멀수록 착지 위치 분포가 진행 방향으로 더 길쭉해지고 출발점 쪽으로 치우침(0.5°~15°에서 확인).',
+ i:'목표 앞 착지 지점을 한 점이 아니라 경로 방향으로 길게(76%~95% 구간, 출발점 쪽으로 꼬리가 긴 가중치) 펼침. 그래서 히트맵이 요소에서 \'온 방향\'으로 번짐. 끄면 90% 지점 한 곳에만 찍음.'},
+VN11:{c:'Van der Stigchel & Nijboer, "The global effect: what determines where the eyes land?"',v:'Journal of Eye Movement Research 4(2), 2011 (지정 학회 밖 · 시각 과학)',d:'',inV:0,
+ f:'가까이 붙은 요소가 여럿이면 시선이 어느 하나가 아니라 그 무게중심 근처에 떨어지는 경향(global effect, Findlay 1982)이 있고, 요소 사이가 가까울 때 주로 나타남.',
+ i:'도착 요소에서 100px(약 2.5°) 안에 다른 요소가 있으면, 도착의 일부(이동량의 10%)가 두 요소의 중간 지점에 먼저 떨어진다고 보고 그 자리에 히트맵을 더함. 10%와 100px은 가정.'},
+DK17:{c:'Duchowski et al., "An Inverse-Linear Logistic Model of the Main Sequence"',v:'Journal of Eye Movement Research 10(3), 2017 (지정 학회 밖 · 시각 과학)',d:'10.16910/jemr.10.3.4',inV:0,
+ f:'도약에 걸리는 시간은 크기에 거의 비례함(main sequence). 선형식 MT = a + b·A에서 a=37ms, b=2.7ms/°라는 값이 보고되어 있음. 도약은 수십 ms 만에 끝나는 탄도 운동임.',
+ i:'응시만 모은 히트맵에는 이동 구간이 없지만, 원시 시선 표본으로 만든 히트맵에는 이동 중 표본이 경로를 따라 찍힘. 이동 한 번에 (37+2.7×거리°)ms ÷ 응시 300ms(가정)만큼의 무게를 a→b 직선 위에 고르게 깖. 이 필터가 히트맵을 경로로 이어 줌.'},
 MF17:{c:'Michal & Franconeri, "Visual routines are associated with specific graph interpretations"',v:'Cognitive Research: Principles and Implications 2017 (지정 학회 밖)',d:'10.1186/s41235-017-0059-2',inV:0,
  f:'막대 크기 비교 과제에서 뚜렷한 편향을 보인 21명 중 16명이 첫 saccade를 더 큰 막대로 보냄.',
  i:'강조가 없을 때 막대 차트의 "가장 눈에 띄는 표식"을 가장 큰 막대로 정한 근거(과제가 있는 조건의 결과이므로 보조 근거).'}
 };
 
 /* ================= 상태와 전이 ================= */
-const FG=[["start", "어디서 시작하나"], ["move", "어디로 옮겨 가나"], ["sal", "무엇이 눈에 띄나"], ["msg", "어떤 메시지를 얻나"], ["per", "어떻게 지각하나"], ["info", "설계 근거 (계산에는 들어가지 않음)"]];
-const FM={"B16": ["start", "제목·글자에 먼저, 오래"], "SS26": ["start", "제목은 위치가 아니라 역할"], "M17": ["start", "처음 세 곳: 데이터와 제목"], "UE23": ["start", "좌상단 편향 (실험용)"], "Q24": ["move", "먼저 해독, 그다음 패턴"], "DV25": ["move", "강조 표식 → 그 축 라벨"], "SH25": ["move", "라벨 → 표식 → 값 읽기"], "Y23": ["move", "부호화 설명 → 값"], "L16": ["move", "초보자의 틀 만들기"], "ST23": ["move", "주석 글이 시선을 끈다"], "A22": ["sal", "강조색이 초점을 만든다"], "MF17": ["sal", "첫 시선은 가장 큰 막대"], "K21": ["sal", "선 차트의 두드러진 특징"], "J20": ["sal", "비교는 눈에 띄는 차이로"], "T14": ["sal", "이웃 막대 비교가 정확"], "BF24": ["msg", "묶음끼리 먼저 비교"], "X22": ["msg", "막대 배치가 비교를 바꾼다"], "F24": ["msg", "정렬·누적이 메시지를 바꾼다"], "KO19": ["msg", "제목이 기억을 차지한다"], "H14": ["msg", "상관은 강할수록 잘 보인다"], "LS22": ["msg", "메시지의 네 수준"], "X20": ["msg", "인과 착시 경고"], "C20": ["msg", "잘린 축 경고"], "HB10": ["per", "위치 > 길이 > 각도 > 면적"], "SK16": ["per", "파이는 각도로 읽지 않는다"], "VL17": ["info", "차트 10종의 선정 기준"], "M18": ["info", "자연 영상 saliency는 안 맞는다"], "BY17": ["info", "중요도와 순서는 다르다"]};
-const FT={"rackTitle": "필터 랙 — 논문을 끼웠다 뺐다", "rackNote": "필터 하나가 논문 한 편입니다. 이름을 누르면 그 논문이 이 차트의 예측을 어떻게 바꾸는지 보이고, 스위치를 누르면 실제로 끼우거나 뺍니다. 점(●)은 이 차트에서 그 필터의 효과 크기입니다.", "all": "모두 끼우기", "none": "모두 빼기", "dflt": "기본값", "game": "맞혀 보기 게임", "gameOn": "게임 끝내기", "count": "끼워진 필터", "score": "점수", "gameNote": "게임: 빈 독자(필터 없음)에서 시작합니다. 스위치를 누르면 끼우기 전에 효과를 먼저 묻습니다.", "finding": "논문의 발견", "impl": "모델에서 하는 일", "isOn": "지금 끼워져 있습니다. 이 필터 덕분에 이 차트에서 달라진 것:", "isOff": "지금 빠져 있습니다. 끼우면 이 차트에서 달라지는 것:", "put": "이 필터 끼우기", "take": "이 필터 빼기", "noEff": "이 차트에서는 이 필터가 바꾸는 것이 없습니다. 다른 종류의 차트나, 이 논문이 다루는 요소(강조색, 범례, 주석, 잘린 축 등)가 있는 차트에서 효과가 나타납니다.", "infoOnly": "이 논문은 모델의 설계를 정할 때의 근거입니다. 계산에는 들어가지 않으므로 끼우거나 빼도 예측은 그대로입니다.", "dispOnly": "수치는 그대로이고, 단계 설명의 문구나 표시(단계 구분, 메시지 수준, 정확도 설명)만 달라집니다.", "eStart": "시작점", "eAttn": "주의 몫", "ePath": "대표 경로", "eSal": "가장 눈에 띄는 표식이 다른 것으로 바뀝니다", "eMsg": "첫 메시지", "eMsgP": "메시지 가중치", "eWarn": "주의 메시지가 생깁니다", "without": "빼면", "with_": "끼우면", "ghostOn": "차트의 회색 점선은 이 필터를 뺐을 때의 경로입니다.", "ghostOff": "차트의 회색 점선은 이 필터를 끼웠을 때의 경로입니다.", "qPut": "필터를 끼우면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "qTake": "필터를 빼면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "optNone": "거의 달라지지 않는다", "right": "맞았습니다", "wrong": "아쉽습니다", "ans": "정답", "gamePick": "스위치를 눌러 필터를 끼워 보세요. 끼우기 전에 효과를 묻습니다.", "offDefault": "기본값은 꺼짐", "play": "▶ 애니메이션으로 보기", "stop": "■ 멈추기", "step": "단계", "animEnd": "읽기를 마침", "tiny": "아주 작은 변화", "pp": "%p"};
-const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
+const FG=[["start", "어디서 시작하나"], ["move", "어디로 옮겨 가나"], ["sal", "무엇이 눈에 띄나"], ["msg", "어떤 메시지를 얻나"], ["per", "어떻게 지각하나"], ["eye", "시선이 실제로 어떻게 떨어지나 (히트맵 모양)"], ["info", "설계 근거 (계산에는 들어가지 않음)"]];
+const FM={"B16": ["start", "제목·글자에 먼저, 오래"], "SS26": ["start", "제목은 위치가 아니라 역할"], "M17": ["start", "처음 세 곳: 데이터와 제목"], "UE23": ["start", "좌상단 편향 (실험용)"], "Q24": ["move", "먼저 해독, 그다음 패턴"], "DV25": ["move", "강조 표식 → 그 축 라벨"], "SH25": ["move", "라벨 → 표식 → 값 읽기"], "Y23": ["move", "부호화 설명 → 값"], "L16": ["move", "초보자의 틀 만들기"], "ST23": ["move", "주석 글이 시선을 끈다"], "A22": ["sal", "강조색이 초점을 만든다"], "MF17": ["sal", "첫 시선은 가장 큰 막대"], "K21": ["sal", "선 차트의 두드러진 특징"], "J20": ["sal", "비교는 눈에 띄는 차이로"], "T14": ["sal", "이웃 막대 비교가 정확"], "BF24": ["msg", "묶음끼리 먼저 비교"], "X22": ["msg", "막대 배치가 비교를 바꾼다"], "F24": ["msg", "정렬·누적이 메시지를 바꾼다"], "KO19": ["msg", "제목이 기억을 차지한다"], "H14": ["msg", "상관은 강할수록 잘 보인다"], "LS22": ["msg", "메시지의 네 수준"], "X20": ["msg", "인과 착시 경고"], "C20": ["msg", "잘린 축 경고"], "HB10": ["per", "위치 > 길이 > 각도 > 면적"], "SK16": ["per", "파이는 각도로 읽지 않는다"], "VL17": ["info", "차트 10종의 선정 기준"], "M18": ["info", "자연 영상 saliency는 안 맞는다"], "BY17": ["info", "중요도와 순서는 다르다"], "LS19": ["eye", "목표에 10% 못 미쳐 떨어진다"], "TY13": ["eye", "멀수록 더 자주 못 미친다"], "VC17": ["eye", "착지는 진행 방향으로 번진다"], "VN11": ["eye", "붙은 요소 사이에 떨어진다"], "DK17": ["eye", "이동 중 시선도 경로에 남는다"]};
+const FT={"rackTitle": "필터 랙 — 논문을 끼웠다 뺐다", "rackNote": "필터 하나가 논문 한 편입니다. 이름을 누르면 그 논문이 이 차트의 예측을 어떻게 바꾸는지 보이고, 스위치를 누르면 실제로 끼우거나 뺍니다. 점(●)은 이 차트에서 그 필터의 효과 크기입니다.", "all": "모두 끼우기", "none": "모두 빼기", "dflt": "기본값", "game": "맞혀 보기 게임", "gameOn": "게임 끝내기", "count": "끼워진 필터", "score": "점수", "gameNote": "게임: 빈 독자(필터 없음)에서 시작합니다. 스위치를 누르면 끼우기 전에 효과를 먼저 묻습니다.", "finding": "논문의 발견", "impl": "모델에서 하는 일", "isOn": "지금 끼워져 있습니다. 이 필터 덕분에 이 차트에서 달라진 것:", "isOff": "지금 빠져 있습니다. 끼우면 이 차트에서 달라지는 것:", "put": "이 필터 끼우기", "take": "이 필터 빼기", "noEff": "이 차트에서는 이 필터가 바꾸는 것이 없습니다. 다른 종류의 차트나, 이 논문이 다루는 요소(강조색, 범례, 주석, 잘린 축 등)가 있는 차트에서 효과가 나타납니다.", "infoOnly": "이 논문은 모델의 설계를 정할 때의 근거입니다. 계산에는 들어가지 않으므로 끼우거나 빼도 예측은 그대로입니다.", "dispOnly": "수치는 그대로이고, 단계 설명의 문구나 표시(단계 구분, 메시지 수준, 정확도 설명)만 달라집니다.", "eStart": "시작점", "eAttn": "주의 몫", "ePath": "대표 경로", "eSal": "가장 눈에 띄는 표식이 다른 것으로 바뀝니다", "eMsg": "첫 메시지", "eMsgP": "메시지 가중치", "eWarn": "주의 메시지가 생깁니다", "without": "빼면", "with_": "끼우면", "ghostOn": "차트의 회색 점선은 이 필터를 뺐을 때의 경로입니다.", "ghostOff": "차트의 회색 점선은 이 필터를 끼웠을 때의 경로입니다.", "qPut": "필터를 끼우면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "qTake": "필터를 빼면, 주의 몫이 가장 많이 늘어나는 요소는 무엇일까요?", "optNone": "거의 달라지지 않는다", "right": "맞았습니다", "wrong": "아쉽습니다", "ans": "정답", "gamePick": "스위치를 눌러 필터를 끼워 보세요. 끼우기 전에 효과를 묻습니다.", "offDefault": "기본값은 꺼짐", "heatOnly": "순서·주의 몫·메시지의 수치는 그대로이고, 히트맵의 모양만 달라집니다. 스위치를 켜고 끄면서 차트 위 히트맵을 비교해 보세요.", "animOne": "대표 독자 한 명", "play": "▶ 애니메이션으로 보기", "stop": "■ 멈추기", "step": "단계", "animEnd": "읽기를 마침", "tiny": "아주 작은 변화", "pp": "%p"};
+const F_INFO=['VL17','M18','BY17'], F_DISP=['HB10','L16','LS22'], F_HEAT=['LS19','TY13','VC17','VN11','DK17'], F_DEFAULT=Object.keys(FM).filter(k=>k!=='UE23');
 let ON=new Set(F_DEFAULT);
 const on=id=>ON.has(id);
 const fr=ids=>{const a=(ids||'').split(' ').filter(Boolean);return a.length?a.filter(on).length/a.length:1};
@@ -529,13 +544,13 @@ function pEnd(k,seen,flat){if(k<3)return 0;const dec=seen.CL||seen.VL||seen.LG||
 function solve(model,f,lite){
   const S=model.states, bit={};S.forEach((s,i)=>bit[s]=1<<i);
   const seenOf=m=>{const o={};S.forEach(s=>{if(m&bit[s])o[s]=1});return o};
-  const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;const stepDist=[];
+  const flow={},stepFlow=[];const visit={},ev={};S.forEach(s=>{visit[s]=0;ev[s]=0});let meanLen=0;const stepDist=[];
   let layer=new Map();for(const s in model.start)layer.set(s+'|'+bit[s],model.start[s]);
   for(let k=1;k<=10&&layer.size;k++){const next=new Map();
     for(const [key,p] of layer){const [cur,ms]=key.split('|'),m=+ms,seen=seenOf(m);ev[cur]+=p;const sdk=stepDist[k-1]||(stepDist[k-1]={});sdk[cur]=(sdk[cur]||0)+p;
       const d=nextDist(model,cur,seen), stop=(k===10||!Object.keys(d).length)?1:pEnd(k,seen,f.flat);
       if(stop>0){meanLen+=k*p*stop;for(const s in seen)visit[s]+=p*stop}
-      if(stop<1)for(const b in d){const kk=b+'|'+(m|bit[b]);next.set(kk,(next.get(kk)||0)+p*(1-stop)*d[b])}}
+      if(stop<1)for(const b in d){const kk=b+'|'+(m|bit[b]),q=p*(1-stop)*d[b];next.set(kk,(next.get(kk)||0)+q);const fk=cur+'>'+b,sf=stepFlow[k-1]||(stepFlow[k-1]={});flow[fk]=(flow[fk]||0)+q;sf[fk]=(sf[fk]||0)+q}}
     layer=next}
   // 대표 경로: 시작점 확률이 가장 큰 상태에서 출발해, 지금까지 본 것을 감안한 전이 확률이 가장 큰 상태를 차례로 고름. 길이는 평균 단계 수(반올림).
   const L=Math.max(3,Math.round(meanLen)), amax=d=>Object.keys(d).sort((a,b)=>d[b]-d[a])[0];
@@ -550,8 +565,8 @@ function solve(model,f,lite){
     if(stop<1)for(const b in d){const q=p*(1-stop)*d[b];if(q>=5e-5)walk(path.concat(b),{...seen,[b]:1},q)}
   })([s],{[s]:1},model.start[s]);
   paths.sort((a,b)=>b[1]-a[1]);
-  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));
-  return {stepDist,visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
+  const raw={};let tot=0;S.forEach(s=>{raw[s]=ev[s]*(on('B16')&&DWELL[s]||1);tot+=raw[s]});const attn={};S.forEach(s=>attn[s]=raw[s]/(tot||1));const flowN={};for(const k in flow)flowN[k]=flow[k]/(tot||1);
+  return {stepDist,stepFlow,flowN,visit,ev,attn,rep,probs,share,top:paths.slice(0,5),meanLen};
 }
 
 /* ================= 지각 내용과 메시지 ================= */
@@ -694,13 +709,23 @@ function heatPoints(model,X,f,sim,info){
       if(big&&o&&o.top){add(o.top.x,o.top.y+(info.horiz?0:9),w*.6,16);spread(boxPts(b,14),w*.4,13)} // 막대는 값을 읽는 끝부분에 더 많이
       else if(big)spread(boxPts(b,14),w,13);else add(pos.c.x,pos.c.y,w,17)}
   }
+  // landing and in-flight segments (vision-science filters)
+  const PXD=40, Fl=sim.flowN||{};
+  for(const k in Fl){const [a,b]=k.split('>'),A=model.pos[a],B=model.pos[b],w=Fl[k];if(!A||!B||!w)continue;
+    const dx=B.c.x-A.c.x,dy=B.c.y-A.c.y,L=Math.hypot(dx,dy),deg=L/PXD;if(L<50)continue;
+    const at=(t,ww,sg)=>add(A.c.x+dx*t,A.c.y+dy*t,ww,sg);
+    if(on('LS19')){const wu=w*(on('TY13')?Math.min(.6,.03*deg):.3)*.5;
+      if(on('VC17'))[[.76,.12],[.83,.23],[.9,.38],[.95,.27]].forEach(q=>at(q[0],wu*q[1],10));else at(.9,wu,10)}
+    if(on('DK17')){const ws=w*(37+2.7*deg)/300,n=Math.max(2,Math.round(L/9));for(let i=0;i<n;i++)at((i+.5)/n,ws/n,7)}
+    if(on('VN11'))for(const c of model.states){if(c===a||c===b)continue;const C=model.pos[c],d=Math.hypot(C.c.x-B.c.x,C.c.y-B.c.y);if(d>20&&d<100)add((B.c.x+C.c.x)/2,(B.c.y+C.c.y)/2,w*.1,11)}
+  }
   return P;
 }
 function drawHeat(model,sim,X,f,info,AO,MX0){
   const cv=$('#heat'),wrap=$('#chartWrap'),W=wrap.scrollWidth,H=wrap.scrollHeight,sc=.5,w=Math.ceil(W*sc),h=Math.ceil(H*sc);
   cv.width=w;cv.height=h;cv.style.width=W+'px';cv.style.height=H+'px';
   const g=new Float32Array(w*h);
-  for(const p of heatPoints(model,X,f,AO?{attn:AO}:sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
+  for(const p of heatPoints(model,X,f,AO||sim,info)){const sg=p.sg*sc,r=Math.ceil(sg*3),cx=p.x*sc,cy=p.y*sc,k=p.w/(2*Math.PI*sg*sg);
     for(let y=Math.max(0,Math.floor(cy-r));y<=Math.min(h-1,Math.ceil(cy+r));y++)for(let x=Math.max(0,Math.floor(cx-r));x<=Math.min(w-1,Math.ceil(cx+r));x++){
       const d=((x-cx)**2+(y-cy)**2)/(2*sg*sg);if(d<4.5)g[y*w+x]+=k*Math.exp(-d)}}
   let mx=0;for(let i=0;i<g.length;i++)if(g[i]>mx)mx=g[i];if(MX0)mx=MX0;
@@ -820,7 +845,7 @@ function cmpRes(a,b){ // a = without the filter, b = with it
   return c;
 }
 function effects(){FX={};for(const id in FM){if(F_INFO.includes(id)){FX[id]={c:{any:false,lvl:0,mag:0},other:null};continue}
-  const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other}}}
+  const other=calc(flipSet(id),true), wo=on(id)?other:last, wi=on(id)?last:other; FX[id]={c:cmpRes(wo,wi),other};if(F_HEAT.includes(id))FX[id].c.lvl=(id==='TY13'||id==='VC17')&&!on('LS19')?0:1}}
 function recompute(){if(!CTX)return;killAnim();const r=calc(ON);last={info:CTX.info,X:CTX.X,...r};effects();
   GHOST=null;if(SEL&&FX[SEL]&&FX[SEL].other&&FX[SEL].c.path&&!(GAME.on&&!(GAME.res&&GAME.res.id===SEL))){const o=FX[SEL].other;GHOST=o.sim.rep.map(s=>o.model.pos[s].c)}
   render(CTX.info,CTX.X,r.f,r.model,r.sim);drawRack();showDetail()}
@@ -871,7 +896,7 @@ function showDetail(){const box=$('#fdetail');if(!SEL){box.innerHTML='';return}
       else c.dM.filter(o=>Math.abs(o.d)>=.02).slice(0,2).forEach(o=>L.push(`<b>${FT.eMsgP}</b> · ${esc(o.t.length>46?o.t.slice(0,46)+'…':o.t)} ${p1(o.a)} → ${p1(o.b)} <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span>`));
       c.wAdd.forEach(t=>L.push(`<b>${FT.eWarn}</b> · ${esc(t)}`));
       if(!L.length&&c.any){const o=[...c.dA,...c.dS].sort((x,y)=>Math.abs(y.d)-Math.abs(x.d))[0];if(o&&Math.abs(o.d)>=.0005)L.push(`<b>${c.dA.includes(o)?FT.eAttn:FT.eStart}</b> · ${lab(o.s)} ${(o.a*100).toFixed(1)}% → ${(o.b*100).toFixed(1)}% <span class="${o.d>0?'up':'dn'}">${sg(o.d)}</span> (${FT.tiny})`)}
-      h+=`<div class="feff"><p><b>${isOn?FT.isOn:FT.isOff}</b></p>${L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+(F_DISP.includes(id)?FT.dispOnly:FT.noEff)+'</p>'}${GHOST?`<p class="note">${isOn?FT.ghostOn:FT.ghostOff}</p>`:''}</div>`}
+      h+=`<div class="feff"><p><b>${isOn?FT.isOn:FT.isOff}</b></p>${L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+(F_HEAT.includes(id)?FT.heatOnly:F_DISP.includes(id)?FT.dispOnly:FT.noEff)+'</p>'}${GHOST?`<p class="note">${isOn?FT.ghostOn:FT.ghostOff}</p>`:''}</div>`}
   }
   h+=`<button class="go" data-tg="1">${isOn?FT.take:FT.put}</button>`;
   box.innerHTML=h;box.querySelector('[data-tg]').onclick=()=>toggle(id);
@@ -881,21 +906,24 @@ let ANIM=null;
 function killAnim(){if(ANIM){cancelAnimationFrame(ANIM.raf);ANIM=null}$('#animBtn').textContent=FT.play;$('#animLbl').textContent=''}
 function stopAnim(){killAnim();if(last){drawOverlay(last.model,last.sim,last.X);drawHeat(last.model,last.sim,last.X,last.f,last.info);applyView()}}
 function playAnim(){if(ANIM){stopAnim();return}if(!last)return;
-  const {model,sim,X,f,info}=last,SD=sim.stepDist,n=SD.length,dw=s=>on('B16')&&DWELL[s]||1;
+  const {model,sim,X,f,info}=last,ALL=$('#animAll').checked,dw=s=>on('B16')&&DWELL[s]||1,R=sim.rep,P=R.map(s=>model.pos[s].c);
+  const SD=ALL?sim.stepDist:R.map(s=>({[s]:1})), SF=ALL?sim.stepFlow:R.slice(1).map((s,i)=>({[R[i]+'>'+s]:1})), n=SD.length;
   let tot=0;SD.forEach(d=>{for(const s in d)tot+=d[s]*dw(s)});
-  const MX=drawHeat(model,sim,X,f,info),o=$('#overlay');o.innerHTML='';$('#heat').style.display='';o.style.display='';
+  const upto=t=>{const k=Math.floor(t),u=t-k,w={},fl={},mv=Math.max(0,(u-.6)/.4);
+    SD.forEach((d,i)=>{const m=i<k?1:i===k?Math.min(1,u/.6):0;if(m)for(const s in d)w[s]=(w[s]||0)+d[s]*dw(s)*m/tot});
+    SF.forEach((d,i)=>{const m=i<k?1:i===k?mv:0;if(m)for(const e in d)fl[e]=(fl[e]||0)+d[e]*m/tot});return {attn:w,flowN:fl}};
+  const MX=drawHeat(model,sim,X,f,info,upto(n)),o=$('#overlay');o.innerHTML='';$('#heat').style.display='';o.style.display='';
   const trail=sv('path',{d:'',fill:'none',stroke:'#c2410c','stroke-width':2.5,'stroke-linejoin':'round',opacity:.55},o);
   const halo=sv('circle',{r:17,fill:'#c2410c',opacity:.22},o),dot=sv('circle',{r:8,fill:'#c2410c',stroke:'#fff','stroke-width':2.5},o);
-  const P=sim.rep.map(s=>model.pos[s].c),DUR=1100,t0=performance.now();
+  const DUR=1100,HOLD=ALL?0:1.4,t0=performance.now();
   $('#animBtn').textContent=FT.stop;ANIM={raf:0};
-  const frame=now=>{if(!ANIM)return;const t=Math.max(0,(now-t0)/DUR);if(t>=n){stopAnim();return}
-    const k=Math.floor(t),u=t-k,w={};
-    SD.forEach((d,i)=>{const m=i<k?1:i===k?u:0;if(m)for(const s in d)w[s]=(w[s]||0)+d[s]*dw(s)*m/tot});
-    drawHeat(model,sim,X,f,info,w,MX);
+  const frame=now=>{if(!ANIM)return;const tt=Math.max(0,(now-t0)/DUR);if(tt>=n+HOLD){stopAnim();return}
+    const t=Math.min(tt,n-1e-6),k=Math.floor(t),u=t-k;
+    drawHeat(model,sim,X,f,info,upto(t),MX);
     const i=Math.min(P.length-1,k),a=P[i],b=P[Math.min(P.length-1,i+1)],m=Math.max(0,(u-.6)/.4),e=m*m*(3-2*m),x=a.x+(b.x-a.x)*e,y=a.y+(b.y-a.y)*e;
     trail.setAttribute('d',P.slice(0,i+1).map((p,j)=>(j?'L':'M')+p.x+','+p.y).join('')+'L'+x+','+y);
     [dot,halo].forEach(c=>{c.setAttribute('cx',x);c.setAttribute('cy',y)});halo.setAttribute('r',14+5*Math.sin(now/160));
-    $('#animLbl').textContent=FT.step+' '+(k+1)+' / '+n+' · '+(k<P.length?SL(sim.rep[k],info):FT.animEnd);
+    $('#animLbl').textContent=(ALL?'':FT.animOne+' · ')+FT.step+' '+(k+1)+' / '+n+' · '+(k<P.length?SL(R[k],info):FT.animEnd);
     ANIM.raf=requestAnimationFrame(frame)};
   ANIM.raf=requestAnimationFrame(frame)}
 function loadEx(i){const s={$schema:'https://vega.github.io/schema/vega-lite/v5.json',...EX[i][1]};$('#spec').value=JSON.stringify(s,null,1)}

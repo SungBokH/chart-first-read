@@ -11,5 +11,5 @@ Runs entirely in the browser; Vega, Vega-Lite and vega-embed load from the jsDel
 
 ## 필터 랙 · Filter rack
 
-근거 논문 28편을 각각 켜고 끌 수 있는 **필터**로 만들었습니다. 논문을 끼우거나 빼면 예측이 바로 다시 계산되고, 그 논문이 이 차트에서 무엇을 바꾸는지(시작점, 주의 몫, 대표 경로, 첫 메시지)를 보여 줍니다. "맞혀 보기 게임"은 필터를 끼우기 전에 효과를 먼저 묻습니다.
-Each of the 28 source papers is a switchable **filter**. Plugging a paper in or out recomputes the prediction and shows what that paper changes on the current chart. The guessing game asks you to predict the effect before a filter goes in.
+근거 논문 33편을 각각 켜고 끌 수 있는 **필터**로 만들었습니다. 논문을 끼우거나 빼면 예측이 바로 다시 계산되고, 그 논문이 이 차트에서 무엇을 바꾸는지(시작점, 주의 몫, 대표 경로, 첫 메시지)를 보여 줍니다. "맞혀 보기 게임"은 필터를 끼우기 전에 효과를 먼저 묻습니다.
+Each of the 33 source papers is a switchable **filter**. Plugging a paper in or out recomputes the prediction and shows what that paper changes on the current chart. The guessing game asks you to predict the effect before a filter goes in.
